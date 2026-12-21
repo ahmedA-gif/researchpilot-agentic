@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "name": "Synthetic retrieval and evidence plumbing fixture",
+  "synthetic": true,
+  "annotation_provenance": {"labelers": [], "notes": "Invented text and vectors for software tests. Not scientific benchmark data."},
+  "embedding_model": "synthetic-fixture-2d",
+  "documents": [
+    {"id": "fixture-document-a", "title": "Invented retrieval study", "pages": 2},
+    {"id": "fixture-document-b", "title": "Invented caching study", "pages": 1}
+  ],
+  "passages": [
+    {"id": "fixture-evidence-a", "document_id": "fixture-document-a", "text": "Adaptive retrieval improved accuracy on the evaluated dataset.", "page": 1, "embedding": [1.0, 0.0]},
+    {"id": "fixture-evidence-b", "document_id": "fixture-document-a", "text": "Further experiments are required to generalize the retrieval accuracy finding.", "page": 2, "embedding": [0.8, 0.2]},
+    {"id": "fixture-evidence-c", "document_id": "fixture-document-b", "text": "A document cache reduced repeated loading latency in this invented experiment.", "page": 1, "embedding": [0.0, 1.0]}
+  ],
+  "questions": [
+    {"id": "fixture-question-a", "query": "adaptive retrieval accuracy", "relevant_evidence_ids": ["fixture-evidence-a", "fixture-evidence-b"], "query_embedding": [1.0, 0.0]},
+    {"id": "fixture-question-b", "query": "document cache latency", "relevant_evidence_ids": ["fixture-evidence-c"], "query_embedding": [0.0, 1.0]}
+  ],
+  "claims": [
+    {"id": "fixture-claim-a", "statement": "Adaptive retrieval improved accuracy on the evaluated dataset.", "evidence_ids": ["fixture-evidence-a"], "quote": "Adaptive retrieval improved accuracy on the evaluated dataset.", "expected_support": "supported", "predicted_support": "supported"},
+    {"id": "fixture-claim-b", "statement": "The retrieval improvement applies to every dataset.", "evidence_ids": ["fixture-evidence-b"], "quote": "Further experiments are required", "expected_support": "insufficient", "predicted_support": "supported"},
+    {"id": "fixture-claim-c", "statement": "An invented source establishes perfect accuracy.", "evidence_ids": ["missing-evidence"], "expected_support": "insufficient", "predicted_support": "insufficient"}
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "source": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "protocol": "claim-verification-v3",
+  "cases": 12,
+  "verification_call_cap": 4,
+  "ranking_call_allowance": 8,
+  "outcomes": {
+    "abstained_on_labeled_case": 5,
+    "decisive_without_gold": 1,
+    "complete_gold_rationale": 2,
+    "abstention_without_gold": 3,
+    "no_matching_gold_rationale": 1
+  },
+  "trials": [
+    {
+      "claim_id": 1352,
+      "ranked_ids": [
+        "12885341",
+        "10559501",
+        "34287602"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 2053,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 1226,
+      "ranked_ids": [
+        "11951999",
+        "2405259",
+        "33387953"
+      ],
+      "status": "supported",
+      "witnesses": [
+        {
+          "doc_id": "11951999",
+          "span": [
+            1386,
+            1575
+          ]
+        },
+        {
+          "doc_id": "11951999",
+          "span": [
+            755,
+            859
+          ]
+        },
+        {
+          "doc_id": "2405259",
+          "span": [
+            641,
+            839
+          ]
+        },
+        {
+          "doc_id": "2405259",
+          "span": [
+            840,
+            999
+          ]
+        },
+        {
+          "doc_id": "2405259",
+          "span": [
+            1000,
+            1210
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 4092,
+        "reserved_tokens": 0
+      },
+      "outcome": "decisive_without_gold"
+    },
+    {
+      "claim_id": 298,
+      "ranked_ids": [
+        "39381118",
+        "23403754",
+        "15836115"
+      ],
+      "status": "supported",
+      "witnesses": [
+        {
+          "doc_id": "39381118",
+          "span": [
+            0,
+            221
+          ]
+        },
+        {
+          "doc_id": "15836115",
+          "span": [
+            634,
+            831
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2473,
+        "reserved_tokens": 0
+      },
+      "outcome": "complete_gold_rationale"
+    },
+    {
+      "claim_id": 597,
+      "ranked_ids": [
+        "36355784",
+        "25742130",
+        "46695481"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 4575,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 1316,
+      "ranked_ids": [
+        "27243019",
+        "43587663",
+        "13398997"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 1601,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstention_without_gold"
+    },
+    {
+      "claim_id": 1140,
+      "ranked_ids": [
+        "12009265",
+        "8702697",
+        "24581365"
+      ],
+      "status": "contradicted",
+      "witnesses": [
+        {
+          "doc_id": "12009265",
+          "span": [
+            1970,
+            2079
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 5285,
+        "reserved_tokens": 0
+      },
+      "outcome": "no_matching_gold_rationale"
+    },
+    {
+      "claim_id": 324,
+      "ranked_ids": [
+        "4658268",
+        "8724666",
+        "654735"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 1440,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstention_without_gold"
+    },
+    {
+      "claim_id": 1359,
+      "ranked_ids": [
+        "11614737",
+        "5114940",
+        "24019260"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 6948,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 212,
+      "ranked_ids": [
+        "22038539",
+        "4434951",
+        "14475235"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3246,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 837,
+      "ranked_ids": [
+        "15928989",
+        "1780819",
+        "6121668"
+      ],
+      "status": "supported",
+      "witnesses": [
+        {
+          "doc_id": "15928989",
+          "span": [
+            948,
+            1155
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3409,
+        "reserved_tokens": 0
+      },
+      "outcome": "complete_gold_rationale"
+    },
+    {
+      "claim_id": 132,
+      "ranked_ids": [
+        "3866315",
+        "21181273",
+        "27615329"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3333,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstention_without_gold"
+    },
+    {
+      "claim_id": 516,
+      "ranked_ids": [
+        "29564505",
+        "18988265",
+        "26107000"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 3203,
+        "reserved_tokens": 0
+      },
+      "outcome": "abstained_on_labeled_case"
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+{
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "verification_call_cap": 4,
+  "models": {
+    "proposer": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "auditor_and_check": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "held_out_prior_ids_excluded": 35,
+  "cohorts": {
+    "held_out": {
+      "cases": 30,
+      "errors": 0,
+      "checks_run": 4,
+      "promotions": {
+        "missing_complete_gold": 2
+      },
+      "gates": {
+        "complete": 9,
+        "audit_rejected": 10,
+        "incomplete_coverage": 7,
+        "opposition_unconfirmed": 2,
+        "opposition_confirmed": 2
+      }
+    },
+    "prior_disagreement": {
+      "cases": 2,
+      "errors": 0,
+      "checks_run": 1,
+      "promotions": {},
+      "gates": {
+        "opposition_unconfirmed": 1,
+        "complete": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "cohort": "held_out",
+      "claim_id": 5,
+      "document_ids": [
+        "13734012"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2106,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.383
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1187,
+      "document_ids": [
+        "52873726"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2201,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.841
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 641,
+      "document_ids": [
+        "5912283"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2539,
+        "reserved_tokens": 0
+      },
+      "seconds": 5.523
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1012,
+      "document_ids": [
+        "9745001"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2999,
+        "reserved_tokens": 0
+      },
+      "seconds": 7.744
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 49,
+      "document_ids": [
+        "5953485"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1605,
+        "reserved_tokens": 0
+      },
+      "seconds": 5.286
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1024,
+      "document_ids": [
+        "5373138"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1535,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.548
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1319,
+      "document_ids": [
+        "16284655"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2053,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.474
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 613,
+      "document_ids": [
+        "9638032"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 1024,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.189
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 729,
+      "document_ids": [
+        "26851674"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "supported",
+      "experimental": "supported",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1653,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.815
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 936,
+      "document_ids": [
+        "5483793"
+      ],
+      "gold": [
+        "supported"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1536,
+        "reserved_tokens": 0
+      },
+      "seconds": 3.388
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 219,
+      "document_ids": [
+        "21366394"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "opposition_unconfirmed",
+      "check_ran": true,
+      "promotion": null,
+      "usage": {
+        "calls": 3,
+        "strong_calls": 2,
+        "tokens": 2509,
+        "reserved_tokens": 0
+      },
+      "seconds": 7.013
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 142,
+      "document_ids": [
+        "10582939"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 1973,
+        "reserved_tokens": 0
+      },
+      "seconds": 5.97
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 879,
+      "document_ids": [
+        "8426046"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1731,
+        "reserved_tokens": 0
+      },
+      "seconds": 3.735
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 903,
+      "document_ids": [
+        "10648422"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "opposition_unconfirmed",
+      "check_ran": true,
+      "promotion": null,
+      "usage": {
+        "calls": 3,
+        "strong_calls": 2,
+        "tokens": 2392,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.222
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1110,
+      "document_ids": [
+        "13770184"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 0,
+        "tokens": 4041,
+        "reserved_tokens": 0
+      },
+      "seconds": 6.289
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1137,
+      "document_ids": [
+        "33370"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "contradicted",
+      "gate": "opposition_confirmed",
+      "check_ran": true,
+      "promotion": "missing_complete_gold",
+      "usage": {
+        "calls": 3,
+        "strong_calls": 2,
+        "tokens": 3843,
+        "reserved_tokens": 0
+      },
+      "seconds": 8.309
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 115,
+      "document_ids": [
+        "33872649"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "contradicted",
+      "experimental": "contradicted",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1757,
+        "reserved_tokens": 0
+      },
+      "seconds": 3.074
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1049,
+      "document_ids": [
+        "12486491"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "contradicted",
+      "gate": "opposition_confirmed",
+      "check_ran": true,
+      "promotion": "missing_complete_gold",
+      "usage": {
+        "calls": 3,
+        "strong_calls": 2,
+        "tokens": 2407,
+        "reserved_tokens": 0
+      },
+      "seconds": 7.318
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 1270,
+      "document_ids": [
+        "13900610"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "contradicted",
+      "experimental": "contradicted",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2342,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.977
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 513,
+      "document_ids": [
+        "13230773"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "contradicted",
+      "experimental": "contradicted",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 2639,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.173
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 350,
+      "document_ids": [
+        "16927286"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1508,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.764
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 913,
+      "document_ids": [
+        "3203590"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 868,
+        "reserved_tokens": 0
+      },
+      "seconds": 1.559
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 72,
+      "document_ids": [
+        "6076903"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1602,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.791
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 700,
+      "document_ids": [
+        "4350400"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1697,
+        "reserved_tokens": 0
+      },
+      "seconds": 3.379
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 727,
+      "document_ids": [
+        "7521113"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1579,
+        "reserved_tokens": 0
+      },
+      "seconds": 3.582
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 691,
+      "document_ids": [
+        "10991183"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 886,
+        "reserved_tokens": 0
+      },
+      "seconds": 1.84
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 715,
+      "document_ids": [
+        "18421962"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 976,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.019
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 623,
+      "document_ids": [
+        "17000834"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "incomplete_coverage",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 926,
+        "reserved_tokens": 0
+      },
+      "seconds": 1.632
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 502,
+      "document_ids": [
+        "13071728"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3371,
+        "reserved_tokens": 0
+      },
+      "seconds": 4.8
+    },
+    {
+      "cohort": "held_out",
+      "claim_id": 628,
+      "document_ids": [
+        "24512064"
+      ],
+      "gold": [
+        "insufficient"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "audit_rejected",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 1614,
+        "reserved_tokens": 0
+      },
+      "seconds": 2.213
+    },
+    {
+      "cohort": "prior_disagreement",
+      "claim_id": 212,
+      "document_ids": [
+        "22038539",
+        "4434951",
+        "14475235"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "insufficient",
+      "experimental": "insufficient",
+      "gate": "opposition_unconfirmed",
+      "check_ran": true,
+      "promotion": null,
+      "usage": {
+        "calls": 3,
+        "strong_calls": 2,
+        "tokens": 4934,
+        "reserved_tokens": 0
+      },
+      "seconds": 14.022
+    },
+    {
+      "cohort": "prior_disagreement",
+      "claim_id": 1359,
+      "document_ids": [
+        "11614737",
+        "5114940",
+        "24019260"
+      ],
+      "gold": [
+        "contradicted"
+      ],
+      "baseline": "contradicted",
+      "experimental": "contradicted",
+      "gate": "complete",
+      "check_ran": false,
+      "promotion": null,
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 6941,
+        "reserved_tokens": 0
+      },
+      "seconds": 7.878
+    }
+  ],
+  "prior_disagreement_replay": {
+    "initial_summary": {
+      "cases": 2,
+      "errors": 1,
+      "checks_run": 0,
+      "promotions": {},
+      "gates": {
+        "complete": 1
+      }
+    },
+    "initial_trials": [
+      {
+        "cohort": "prior_disagreement",
+        "claim_id": 212,
+        "document_ids": [
+          "22038539",
+          "4434951",
+          "14475235"
+        ],
+        "gold": [
+          "contradicted"
+        ],
+        "baseline": "contradicted",
+        "experimental": "contradicted",
+        "gate": "complete",
+        "check_ran": false,
+        "promotion": null,
+        "usage": {
+          "calls": 2,
+          "strong_calls": 1,
+          "tokens": 3258,
+          "reserved_tokens": 0
+        },
+        "seconds": 3.972
+      },
+      {
+        "cohort": "prior_disagreement",
+        "claim_id": 1359,
+        "document_ids": [
+          "11614737",
+          "5114940",
+          "24019260"
+        ],
+        "error": "HTTPStatusError"
+      }
+    ]
+  }
+}

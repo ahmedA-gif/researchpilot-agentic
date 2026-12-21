@@ -1,0 +1,192 @@
+{
+  "dataset": "SciFact public development split",
+  "source": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "retrieval": {
+    "mode": "production BM25, one indexed passage per abstract",
+    "documents": 5183,
+    "queries_with_gold": 188,
+    "queries_without_gold_excluded": 112,
+    "recall@5": 0.8661,
+    "recall@10": 0.9118,
+    "recall@20": 0.9213,
+    "ranking_seconds": 2.799
+  },
+  "verification": {
+    "mode": "paired verifier, gold rationale or cited abstract for insufficient",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "seed": 20261205,
+    "pairs": 24,
+    "accuracy": 0.5,
+    "confusion": {
+      "supported": {
+        "supported": 5,
+        "error:HTTPStatusError": 1,
+        "contradicted": 1,
+        "insufficient": 1
+      },
+      "contradicted": {
+        "contradicted": 5,
+        "supported": 2,
+        "insufficient": 1
+      },
+      "insufficient": {
+        "contradicted": 6,
+        "insufficient": 2
+      }
+    },
+    "usage": {
+      "calls": 24,
+      "strong_calls": 0,
+      "tokens": 17894,
+      "reserved_tokens": 0
+    },
+    "seconds": 17.61,
+    "predictions": [
+      {
+        "claim_id": 50,
+        "document_id": "12580014",
+        "expected": "supported",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 1089,
+        "document_id": "17628888",
+        "expected": "supported",
+        "predicted": "error:HTTPStatusError"
+      },
+      {
+        "claim_id": 56,
+        "document_id": "4709641",
+        "expected": "supported",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 53,
+        "document_id": "45638119",
+        "expected": "supported",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 1020,
+        "document_id": "9433958",
+        "expected": "supported",
+        "predicted": "insufficient"
+      },
+      {
+        "claim_id": 1185,
+        "document_id": "16737210",
+        "expected": "supported",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 436,
+        "document_id": "14637235",
+        "expected": "supported",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 230,
+        "document_id": "3067015",
+        "expected": "supported",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 1339,
+        "document_id": "15482274",
+        "expected": "contradicted",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 180,
+        "document_id": "16966326",
+        "expected": "contradicted",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 781,
+        "document_id": "24338780",
+        "expected": "contradicted",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 338,
+        "document_id": "23349986",
+        "expected": "contradicted",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 54,
+        "document_id": "49556906",
+        "expected": "contradicted",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 1029,
+        "document_id": "13923140",
+        "expected": "contradicted",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 1088,
+        "document_id": "37549932",
+        "expected": "contradicted",
+        "predicted": "insufficient"
+      },
+      {
+        "claim_id": 1029,
+        "document_id": "11899391",
+        "expected": "contradicted",
+        "predicted": "supported"
+      },
+      {
+        "claim_id": 637,
+        "document_id": "25649714",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 535,
+        "document_id": "39368721",
+        "expected": "insufficient",
+        "predicted": "insufficient"
+      },
+      {
+        "claim_id": 1272,
+        "document_id": "17081238",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 411,
+        "document_id": "14924526",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 544,
+        "document_id": "24221369",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 213,
+        "document_id": "13625993",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      },
+      {
+        "claim_id": 75,
+        "document_id": "4387784",
+        "expected": "insufficient",
+        "predicted": "insufficient"
+      },
+      {
+        "claim_id": 354,
+        "document_id": "8774475",
+        "expected": "insufficient",
+        "predicted": "contradicted"
+      }
+    ]
+  }
+}

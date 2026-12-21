@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF evidence review</title>
+<style>
+body{color:#202330;background:#f4f2ec;font:16px system-ui;margin:24px auto;padding:0 18px;max-width:760px}
+header,main{margin:18px 0} button{padding:8px 12px;margin:3px;border:1px solid #303344;background:white;font:inherit}
+button:disabled{opacity:.5}button:focus-visible{outline:3px solid #3543c6}.page{position:relative;border:1px solid #303344;touch-action:none}
+img{width:100%;display:block;pointer-events:none}.box{position:absolute;border:1px solid #a94404;background:#ffdc5c72;pointer-events:none;box-sizing:border-box}
+q{display:block;border-left:3px solid #3543c6;padding:6px 12px;margin:12px 0;font-weight:650}
+</style></head>
+<body><header><h1>PDF evidence review</h1><p>Draw one rectangle per matching line. Choose abstain when the quote is missing, ambiguous, or unreadable. Complete every case and download your annotations before comparing answers.</p></header>
+<main><p id="progress"></p><q id="quote"></q><div class="page" id="page"></div>
+<div><button id="undo">Undo box</button><button id="clear">Clear</button></div>
+<div role="group" aria-label="Abstain from highlighting">
+<button data-abstain="missing">Quote missing</button><button data-abstain="ambiguous">Multiple plausible locations</button><button data-abstain="unreadable">Page unreadable</button>
+</div>
+<div><button id="previous">Previous</button><button id="next">Next</button><button id="save">Download annotations</button></div>
+<p id="status" role="status"></p></main>
+<script>
+const data = /* REVIEW_DATA */;
+const lookup = id => document.getElementById(id);
+const page = lookup('page');
+const responses = Object.create(null);
+let selected = 0, origin = null, draft = null;
+const current = () => data.cases[selected];
+const response = () => responses[current().id];
+const report = value => { lookup('status').textContent = value; };
+function paint() {
+  page.querySelectorAll('.box').forEach(box => box.remove());
+  for (const b of [...(response()?.boxes || []), ...(draft ? [draft] : [])]) {
+    const el = document.createElement('span'); el.className = 'box';
+    for (const name of ['left','top','width','height']) el.style[name] = (b[name] * 100) + '%';
+    page.append(el);
+  }
+}
+function show() {
+  const item = current();
+  lookup('progress').textContent = 'Case ' + (selected + 1) + ' / ' + data.cases.length;
+  lookup('quote').textContent = item.quote;
+  const image = document.createElement('img'); image.alt = 'Source page for case ' + (selected + 1); image.src = item.image;
+  page.replaceChildren(image);
+  lookup('previous').disabled = selected === 0;
+  lookup('next').disabled = selected === data.cases.length - 1;
+  paint();
+  report(response()?.decision === 'abstain' ? 'Abstention recorded: ' + response().reason + '.' : (response()?.boxes.length || 0) + ' boxes marked.');
+}
+function position(event) {
+  const rect = page.getBoundingClientRect();
+  const clamp = value => Math.max(0, Math.min(1, value));
+  return [clamp((event.clientX - rect.left) / rect.width), clamp((event.clientY - rect.top) / rect.height)];
+}
+page.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  origin = position(event); page.setPointerCapture(event.pointerId);
+});
+page.addEventListener('pointermove', event => {
+  if (!origin) return;
+  const [x, y] = position(event);
+  draft = {left:Math.min(x,origin[0]),top:Math.min(y,origin[1]),width:Math.abs(x-origin[0]),height:Math.abs(y-origin[1])};
+  paint();
+});
+page.addEventListener('pointerup', () => {
+  if (draft && draft.width > .003 && draft.height > .003) {
+    responses[current().id] = { decision:'mark', boxes:[...(response()?.boxes || []),draft] };
+  }
+  draft = origin = null; paint(); report((response()?.boxes.length || 0) + ' boxes marked.');
+});
+page.addEventListener('pointercancel', () => { draft = origin = null; paint(); });
+for (const button of document.querySelectorAll('[data-abstain]')) {
+  button.onclick = () => { responses[current().id] = { decision:'abstain', reason:button.dataset.abstain, boxes:[] }; show(); };
+}
+lookup('clear').onclick = () => { delete responses[current().id]; show(); };
+lookup('undo').onclick = () => {
+  if (response()?.boxes.length) { response().boxes.pop(); if (!response().boxes.length) delete responses[current().id]; show(); }
+};
+lookup('previous').onclick = () => { selected--; show(); };
+lookup('next').onclick = () => { selected++; show(); };
+lookup('save').onclick = () => {
+  if (Object.keys(responses).length !== data.cases.length) { report('Complete every case before downloading.'); return; }
+  const url = URL.createObjectURL(new Blob([JSON.stringify({benchmark:data.benchmark, reviewer:data.reviewer, responses}, null, 2)],{type:'application/json'}));
+  const link = document.createElement('a'); link.href = url; link.download = 'pdf-review-annotations.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+show();
+</script>
+</body></html>

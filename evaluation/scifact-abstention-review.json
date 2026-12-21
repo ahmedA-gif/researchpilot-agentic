@@ -1,0 +1,206 @@
+{
+  "source": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "protocol": "claim-verification-v3",
+  "cases": 5,
+  "verification_call_cap": 4,
+  "ranking_call_allowance": 8,
+  "outcomes": {
+    "no_matching_gold_rationale": 1,
+    "abstained_on_labeled_case": 3,
+    "complete_gold_rationale": 1
+  },
+  "trials": [
+    {
+      "claim_id": 1352,
+      "ranked_ids": [
+        "12885341",
+        "10559501",
+        "34287602"
+      ],
+      "status": "supported",
+      "witnesses": [
+        {
+          "doc_id": "12885341",
+          "span": [
+            165,
+            341
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3042,
+        "reserved_tokens": 0
+      },
+      "diagnostics": {
+        "gate": "complete",
+        "reason": "The claim that upregulation of mosGCTL-1 is induced upon infection with West Nile virus is fully supported by the located quotation from evidence_id 12885341, which explicitly states that mosGCTL-1 is induced by WNV.",
+        "parts": [
+          {
+            "part": "Upregulation of mosGCTL-1 is induced upon infection with West Nile virus.",
+            "status": "supported"
+          }
+        ]
+      },
+      "prior_review": {
+        "gold_rank": 1,
+        "audit_ran": false
+      },
+      "outcome": "no_matching_gold_rationale"
+    },
+    {
+      "claim_id": 597,
+      "ranked_ids": [
+        "36355784",
+        "25742130",
+        "46695481"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 1,
+        "strong_calls": 0,
+        "tokens": 2529,
+        "reserved_tokens": 0
+      },
+      "diagnostics": {
+        "gate": "incomplete_coverage",
+        "reason": "At least one material part lacks an exact supporting quotation.",
+        "parts": [
+          {
+            "part": "Incidence rates of cervical cancer have decreased overall.",
+            "status": "supported"
+          },
+          {
+            "part": "The decrease in incidence is seen almost exclusively in squamous cell carcinomas.",
+            "status": "supported"
+          },
+          {
+            "part": "The mortality rate has decreased in the same proportion as incidence since the mass screening program.",
+            "status": "supported"
+          },
+          {
+            "part": "Mortality caused by adenocarcinoma has decreased in screened birth cohorts, but the incidence rate has remained the same.",
+            "status": "missing"
+          },
+          {
+            "part": "Incidence rates have declined more in Finland than in the Netherlands.",
+            "status": "supported"
+          },
+          {
+            "part": "The Finnish mass screening program has been effective and its continuation is of utmost importance.",
+            "status": "supported"
+          }
+        ]
+      },
+      "prior_review": {
+        "gold_rank": 1,
+        "audit_ran": true
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 1359,
+      "ranked_ids": [
+        "11614737",
+        "5114940",
+        "24019260"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 6959,
+        "reserved_tokens": 0
+      },
+      "diagnostics": {
+        "gate": "audit_rejected",
+        "reason": "The claim states varenicline monotherapy is more effective after 12 weeks compared to combination therapies. However, the located quotation from evidence_id 11614737 explicitly shows the opposite: at 12 weeks, combination therapy (varenicline plus bupropion SR) achieved higher prolonged abstinence (53.0% vs 43.2%) and higher 7-day point-prevalence abstinence (56.2% vs 48.6%) than varenicline monotherapy, with the prolonged abstinence difference being statistically significant (OR 1.49, 95% CI 1.05-2.12, P=.03). This is an explicit incompatible result under the same 12-week condition. Additionally, the claim references combination nicotine replacement therapies with varenicline or bupropion, but the evidence concerns varenicline plus bupropion SR versus varenicline monotherapy, not combination NRT with varenicline or bupropion.",
+        "parts": [
+          {
+            "part": "Varenicline monotherapy is more effective after 12 weeks of treatment compared to combination nicotine replacement therapies with varenicline or bupropion.",
+            "status": "supported"
+          }
+        ]
+      },
+      "prior_review": {
+        "gold_rank": 1,
+        "audit_ran": true
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 212,
+      "ranked_ids": [
+        "22038539",
+        "4434951",
+        "14475235"
+      ],
+      "status": "insufficient",
+      "witnesses": [],
+      "usage": {
+        "calls": 2,
+        "strong_calls": 1,
+        "tokens": 3266,
+        "reserved_tokens": 0
+      },
+      "diagnostics": {
+        "gate": "audit_rejected",
+        "reason": "The claim states caloric restriction is associated with higher methylation age, but the supplied quotations state the opposite under comparable conditions: caloric restriction attenuated age-related methylation drift, making blood methylation age appear 7 years younger than chronological age in rhesus monkeys, with even more pronounced effects in mice.",
+        "parts": [
+          {
+            "part": "CR is associated with higher methylation age.",
+            "status": "supported"
+          }
+        ]
+      },
+      "prior_review": {
+        "gold_rank": 1,
+        "audit_ran": true
+      },
+      "outcome": "abstained_on_labeled_case"
+    },
+    {
+      "claim_id": 516,
+      "ranked_ids": [
+        "29564505",
+        "18988265",
+        "26107000"
+      ],
+      "status": "contradicted",
+      "witnesses": [
+        {
+          "doc_id": "29564505",
+          "span": [
+            1323,
+            1813
+          ]
+        }
+      ],
+      "usage": {
+        "calls": 3,
+        "strong_calls": 1,
+        "tokens": 8011,
+        "reserved_tokens": 0
+      },
+      "diagnostics": {
+        "gate": "complete",
+        "reason": "The claim states that high levels of CRP reduce the risk of exacerbations in COPD. However, the located quotation from evidence_id 29564505 explicitly reports that individuals with high biomarkers (including CRP) had increased odds ratios for frequent exacerbations compared to those with no elevated biomarkers (1.2 for 1 high biomarker, 1.7 for 2 high biomarkers, and 3.7 for 3 high biomarkers). The study's conclusion confirms that simultaneously elevated levels of CRP and other biomarkers were associated with an increased risk of exacerbations, directly opposing the claim.",
+        "parts": [
+          {
+            "part": "High levels of CRP reduces the risk of exacerbations in chronic obstructive pulmonary disease (COPD).",
+            "status": "opposed"
+          }
+        ]
+      },
+      "prior_review": {
+        "gold_rank": 1,
+        "audit_ran": false
+      },
+      "outcome": "complete_gold_rationale"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "passages": 1500,
+  "dimension": 2048,
+  "probes": 40,
+  "environment": "synthetic in-memory SQLite, one client, query vector provided",
+  "lexical": {
+    "cold_or_first_ms": 106.6,
+    "warm_p95_ms": 18.88
+  },
+  "dense": {
+    "cold_or_first_ms": 1900.17,
+    "warm_p95_ms": 255.57
+  },
+  "hybrid": {
+    "cold_or_first_ms": 195.69,
+    "warm_p95_ms": 257.88
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "model": "nvidia/nemotron-3.5-embed-1b",
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "documents": 5183,
+  "query_ids": [
+    3,
+    5,
+    42,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    56
+  ],
+  "sqlite_index_bytes": 229208064,
+  "sqlite_bulk_load_seconds": 11.711,
+  "retrieval_samples_seconds": {
+    "bm25": [
+      5.228,
+      5.56,
+      5.987,
+      5.849,
+      5.641,
+      5.262,
+      5.814,
+      5.341,
+      5.373,
+      5.671
+    ],
+    "hybrid_cached_query_vector": [
+      7.081,
+      7.146,
+      7.115,
+      7.798,
+      7.848,
+      7.55,
+      7.435,
+      7.486,
+      7.334,
+      7.596
+    ]
+  },
+  "retrieval_median_seconds": {
+    "bm25": 5.6005,
+    "hybrid_cached_query_vector": 7.4605
+  },
+  "production_single_item_passage_requests": 5183
+}

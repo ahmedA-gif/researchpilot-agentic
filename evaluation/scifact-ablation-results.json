@@ -1,0 +1,460 @@
+{
+  "dataset": "SciFact public development split, labels hidden during inference",
+  "source": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "verifier_protocol": "claim-verification-v2",
+  "selection_seed": "researchpilot-scifact-ablation-v1",
+  "excluded_prior_claims": 23,
+  "cases": 12,
+  "corpus_size": 5183,
+  "shared_bm25_candidate_pool": 6,
+  "returned_per_mode": 3,
+  "max_model_calls_per_trial": 12,
+  "max_tokens_per_trial": 50000,
+  "models": {
+    "embedding": "nvidia/nemotron-3.5-embed-1b",
+    "reranking": "nvidia/nemotron-3.5-rerank-8b",
+    "verifier": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "contradiction_check": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "paired_queries_with_positive_labels": 8,
+  "retrieval": {
+    "bm25": {
+      "completed": 12,
+      "paired_recall@3": 0.7083
+    },
+    "hybrid": {
+      "completed": 12,
+      "paired_recall@3": 0.8333
+    },
+    "reranked": {
+      "completed": 12,
+      "paired_recall@3": 0.9583
+    }
+  },
+  "end_to_end": {
+    "matched_label_without_gold_sentence": 1,
+    "decisive_without_gold": 1,
+    "matched_label_and_rationale_excerpt": 5,
+    "correct_abstention": 3,
+    "wrong_or_insufficient_verdict": 2
+  },
+  "trials": [
+    {
+      "rankings": {
+        "bm25": [
+          "12885341",
+          "38376189",
+          "10559501"
+        ],
+        "hybrid": [
+          "12885341",
+          "10559501",
+          "38376189"
+        ],
+        "reranked": [
+          "12885341",
+          "10559501",
+          "34287602"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "supported",
+        "document_id": "12885341",
+        "citation_span": [
+          165,
+          341
+        ]
+      },
+      "seconds": 40.19,
+      "claim_id": 1352,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4062,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "11951999",
+          "2405259",
+          "12440953"
+        ],
+        "hybrid": [
+          "11951999",
+          "2405259",
+          "15081770"
+        ],
+        "reranked": [
+          "11951999",
+          "2405259",
+          "33387953"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "supported",
+        "document_id": "11951999",
+        "citation_span": [
+          1386,
+          1575
+        ]
+      },
+      "seconds": 35.555,
+      "claim_id": 1226,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4385,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "39381118",
+          "23403754",
+          "10698739"
+        ],
+        "hybrid": [
+          "39381118",
+          "23403754",
+          "10698739"
+        ],
+        "reranked": [
+          "39381118",
+          "23403754",
+          "15836115"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "supported",
+        "document_id": "39381118",
+        "citation_span": [
+          63,
+          220
+        ]
+      },
+      "seconds": 21.901,
+      "claim_id": 298,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 3442,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "36355784",
+          "25742130",
+          "46695481"
+        ],
+        "hybrid": [
+          "36355784",
+          "25742130",
+          "46695481"
+        ],
+        "reranked": [
+          "36355784",
+          "25742130",
+          "46695481"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "supported",
+        "document_id": "36355784",
+        "citation_span": [
+          570,
+          709
+        ]
+      },
+      "seconds": 29.268,
+      "claim_id": 597,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 5229,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "43587663",
+          "27243019",
+          "26105746"
+        ],
+        "hybrid": [
+          "27243019",
+          "43587663",
+          "13398997"
+        ],
+        "reranked": [
+          "27243019",
+          "43587663",
+          "13398997"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "insufficient",
+        "document_id": "27243019"
+      },
+      "seconds": 22.096,
+      "claim_id": 1316,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 3900,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "24581365",
+          "8702697",
+          "8512633"
+        ],
+        "hybrid": [
+          "24581365",
+          "12009265",
+          "8512633"
+        ],
+        "reranked": [
+          "12009265",
+          "8702697",
+          "24581365"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "contradicted",
+        "document_id": "12009265",
+        "citation_span": [
+          1273,
+          1510
+        ]
+      },
+      "seconds": 19.827,
+      "claim_id": 1140,
+      "usage": {
+        "calls": 10,
+        "strong_calls": 1,
+        "tokens": 7498,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "8724666",
+          "4658268",
+          "654735"
+        ],
+        "hybrid": [
+          "4658268",
+          "8724666",
+          "654735"
+        ],
+        "reranked": [
+          "4658268",
+          "8724666",
+          "654735"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "insufficient",
+        "document_id": "4658268"
+      },
+      "seconds": 16.296,
+      "claim_id": 324,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4329,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "11614737",
+          "5114940",
+          "5551138"
+        ],
+        "hybrid": [
+          "11614737",
+          "5114940",
+          "24019260"
+        ],
+        "reranked": [
+          "11614737",
+          "5114940",
+          "24019260"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "contradicted",
+        "document_id": "11614737",
+        "citation_span": [
+          1123,
+          1438
+        ]
+      },
+      "seconds": 26.361,
+      "claim_id": 1359,
+      "usage": {
+        "calls": 11,
+        "strong_calls": 2,
+        "tokens": 12117,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "23017040",
+          "4434951",
+          "6042706"
+        ],
+        "hybrid": [
+          "4434951",
+          "23017040",
+          "14475235"
+        ],
+        "reranked": [
+          "22038539",
+          "4434951",
+          "14475235"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "insufficient",
+        "document_id": "22038539"
+      },
+      "seconds": 17.635,
+      "claim_id": 212,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4383,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "15928989",
+          "1780819",
+          "16346504"
+        ],
+        "hybrid": [
+          "15928989",
+          "1780819",
+          "16346504"
+        ],
+        "reranked": [
+          "15928989",
+          "1780819",
+          "6121668"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "supported",
+        "document_id": "15928989",
+        "citation_span": [
+          1069,
+          1154
+        ]
+      },
+      "seconds": 16.787,
+      "claim_id": 837,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4976,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "21181273",
+          "6945691",
+          "54482327"
+        ],
+        "hybrid": [
+          "21181273",
+          "3866315",
+          "6945691"
+        ],
+        "reranked": [
+          "3866315",
+          "21181273",
+          "27615329"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "insufficient",
+        "document_id": "3866315"
+      },
+      "seconds": 15.812,
+      "claim_id": 132,
+      "usage": {
+        "calls": 9,
+        "strong_calls": 0,
+        "tokens": 4813,
+        "reserved_tokens": 0
+      }
+    },
+    {
+      "rankings": {
+        "bm25": [
+          "29564505",
+          "20109325",
+          "18988265"
+        ],
+        "hybrid": [
+          "29564505",
+          "18988265",
+          "20109325"
+        ],
+        "reranked": [
+          "29564505",
+          "18988265",
+          "26107000"
+        ]
+      },
+      "errors": {},
+      "citation": {
+        "status": "insufficient",
+        "document_id": "29564505"
+      },
+      "seconds": 21.338,
+      "claim_id": 516,
+      "usage": {
+        "calls": 11,
+        "strong_calls": 2,
+        "tokens": 10499,
+        "reserved_tokens": 0
+      }
+    }
+  ],
+  "report_assembly": {
+    "supported_findings_emitted": 5,
+    "emitted_with_human_labeled_supporting_document": 4
+  }
+}

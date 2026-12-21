@@ -1,0 +1,14 @@
+.git
+.env
+.data
+.venv
+node_modules
+dist
+__pycache__
+.pytest_cache
+test-results
+
+tmp
+.vercel
+.env.*
+output

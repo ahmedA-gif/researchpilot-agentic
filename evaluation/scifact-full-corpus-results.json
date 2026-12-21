@@ -1,0 +1,93 @@
+{
+  "dataset": "SciFact public development split",
+  "encoder": "all-MiniLM-L6-v2 (local ONNX)",
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "encoder_sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+  "tokenizer_sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+  "pipeline": "mean-pool-l2-256-v1",
+  "documents": 5183,
+  "labeled_queries": 188,
+  "cache_hit": false,
+  "index_or_load_seconds": 256.757,
+  "recall@10": {
+    "bm25": 0.9118,
+    "dense": 0.9197,
+    "hybrid": 0.9239
+  },
+  "dense_top10_recoveries_outside_bm25_top20": 12,
+  "recovered_cases": [
+    {
+      "claim_id": 179,
+      "document_ids": [
+        "27123743"
+      ]
+    },
+    {
+      "claim_id": 183,
+      "document_ids": [
+        "12827098"
+      ]
+    },
+    {
+      "claim_id": 261,
+      "document_ids": [
+        "10697096"
+      ]
+    },
+    {
+      "claim_id": 275,
+      "document_ids": [
+        "14241418"
+      ]
+    },
+    {
+      "claim_id": 385,
+      "document_ids": [
+        "9955779"
+      ]
+    },
+    {
+      "claim_id": 431,
+      "document_ids": [
+        "28937856"
+      ]
+    },
+    {
+      "claim_id": 452,
+      "document_ids": [
+        "12804937"
+      ]
+    },
+    {
+      "claim_id": 873,
+      "document_ids": [
+        "29025270"
+      ]
+    },
+    {
+      "claim_id": 1088,
+      "document_ids": [
+        "37549932"
+      ]
+    },
+    {
+      "claim_id": 1221,
+      "document_ids": [
+        "19736671"
+      ]
+    },
+    {
+      "claim_id": 1241,
+      "document_ids": [
+        "4427392"
+      ]
+    },
+    {
+      "claim_id": 1379,
+      "document_ids": [
+        "27123743"
+      ]
+    }
+  ],
+  "cache_replay_seconds": 0.01
+}

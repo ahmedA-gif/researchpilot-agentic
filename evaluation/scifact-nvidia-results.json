@@ -1,0 +1,158 @@
+{
+  "model": "nvidia/nemotron-3.5-embed-1b",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "dataset_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "expected_documents": 5183,
+  "embedded_documents": 5182,
+  "expected_queries": 188,
+  "embedded_queries": 188,
+  "screened_passage_ids": [
+    "7211056"
+  ],
+  "screened_query_ids": [],
+  "complete": true,
+  "query_latency_samples_seconds": [
+    0.919,
+    0.897,
+    1.138,
+    1.212,
+    0.974,
+    0.81,
+    0.81,
+    0.851,
+    0.597,
+    0.703
+  ],
+  "query_latency_median_seconds": 0.874,
+  "recall@10": {
+    "bm25": 0.9118,
+    "dense": 0.967,
+    "hybrid": 0.9372
+  },
+  "dense_top10_recoveries_outside_bm25_top20": 13,
+  "recovered_cases": [
+    {
+      "claim_id": 179,
+      "document_ids": [
+        "27123743"
+      ]
+    },
+    {
+      "claim_id": 183,
+      "document_ids": [
+        "12827098"
+      ]
+    },
+    {
+      "claim_id": 261,
+      "document_ids": [
+        "10697096"
+      ]
+    },
+    {
+      "claim_id": 385,
+      "document_ids": [
+        "9955779"
+      ]
+    },
+    {
+      "claim_id": 452,
+      "document_ids": [
+        "12804937"
+      ]
+    },
+    {
+      "claim_id": 619,
+      "document_ids": [
+        "20888849"
+      ]
+    },
+    {
+      "claim_id": 873,
+      "document_ids": [
+        "1180972",
+        "27393799",
+        "29025270"
+      ]
+    },
+    {
+      "claim_id": 1049,
+      "document_ids": [
+        "12486491"
+      ]
+    },
+    {
+      "claim_id": 1088,
+      "document_ids": [
+        "37549932"
+      ]
+    },
+    {
+      "claim_id": 1221,
+      "document_ids": [
+        "19736671"
+      ]
+    },
+    {
+      "claim_id": 1241,
+      "document_ids": [
+        "4427392"
+      ]
+    },
+    {
+      "claim_id": 1368,
+      "document_ids": [
+        "2425364"
+      ]
+    },
+    {
+      "claim_id": 1379,
+      "document_ids": [
+        "27123743"
+      ]
+    }
+  ],
+  "scoring_seconds": 4.501,
+  "requests": 215,
+  "provider_tokens_reported": 1572922,
+  "requests_with_token_counts": 204,
+  "corpus_seconds_across_attempts": 579.023,
+  "query_batch_seconds_across_attempts": 19.007,
+  "additional_diagnostic_requests_without_usage_capture": 16,
+  "attempts": [
+    {
+      "batch_size": 32,
+      "embedded_documents": 4640,
+      "embedded_queries": 188,
+      "complete": false,
+      "corpus_seconds_this_run": 506.568,
+      "query_batch_seconds_this_run": 19.001,
+      "requests": 165,
+      "provider_tokens_reported": 1413028,
+      "requests_with_token_counts": 164
+    },
+    {
+      "batch_size": 16,
+      "embedded_documents": 4640,
+      "embedded_queries": 188,
+      "complete": false,
+      "corpus_seconds_this_run": 8.694,
+      "query_batch_seconds_this_run": 0.003,
+      "requests": 8,
+      "provider_tokens_reported": 3989,
+      "requests_with_token_counts": 3
+    },
+    {
+      "batch_size": 16,
+      "embedded_documents": 5182,
+      "embedded_queries": 188,
+      "complete": true,
+      "corpus_seconds_this_run": 63.761,
+      "query_batch_seconds_this_run": 0.003,
+      "requests": 42,
+      "provider_tokens_reported": 155905,
+      "requests_with_token_counts": 37
+    }
+  ],
+  "queries_referencing_screened_gold_passages": []
+}

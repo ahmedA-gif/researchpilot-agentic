@@ -1,0 +1,23 @@
+name: ResearchPilot checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - uses: astral-sh/setup-uv@v6
+        with: {version: '0.9.11'}
+      - run: npm ci
+      - run: npm run build
+      - run: uv sync --frozen
+      - run: uv run pytest -q --check-api-routes
+        env:
+          NVIDIA_API_KEY: ''
+          INLINE_WORKER: 'false'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: browser-test-results, path: test-results}
