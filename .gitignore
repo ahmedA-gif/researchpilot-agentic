@@ -19,3 +19,5 @@ tmp/
 !.env.example
 output/pdf/*
 !output/pdf/ResearchPilot.pdf
+
+/output/ResearchPilot-source.zip
