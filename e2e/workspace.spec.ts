@@ -10,7 +10,9 @@ test('desktop research workspace connects example evidence and reports', async (
   const grid = page.locator('.bento-grid');
   await expect(grid).toHaveCSS('display', 'grid');
   await expect(grid.locator(':scope > .bento-panel')).toHaveCount(8);
-  await grid.evaluate(async el => { await Promise.all(el.getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations === 1).map(a => a.finished.catch(() => {}))) });
+  // Measure the final layout independently of staggered entry transforms.
+  await page.addStyleTag({content: ".bento-grid, .bento-grid * { animation: none !important; transition: none !important; }"});
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const question = await grid.getByRole('region', { name: /adaptive retrieval/i }).boundingBox();
   const papers = await grid.getByRole('button', { name: /Papers in library/ }).boundingBox();
   const directions = await grid.getByRole('button', { name: /Research directions/ }).boundingBox();

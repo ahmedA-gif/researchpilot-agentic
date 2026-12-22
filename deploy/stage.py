@@ -20,3 +20,5 @@ copy2(root/'deploy/index.py',api/'api/index.py')
 deps=tomllib.loads((root/'pyproject.toml').read_text())['project']['dependencies']
 (api/'requirements.txt').write_text('\n'.join(d for d in deps if not d.startswith(('uvicorn','mcp','alembic')))+'\n')
 (web/'.env.production').write_text('VITE_HOSTED=1\n')
+(api/'public').mkdir(exist_ok=True)
+(api/'public/robots.txt').write_text('User-agent: *\nDisallow: /\n')
