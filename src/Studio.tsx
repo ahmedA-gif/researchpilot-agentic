@@ -7,6 +7,7 @@ import type { Artifact, Paper } from "./types";
 import { objects, strings, text } from "./types";
 import { errorMessage } from "./utils";
 import { Loading, Note, PageTitle, Status } from "./ui";
+import { MonitorInbox } from "./MonitorInbox";
 import { Room } from "./Rooms";
 import { Lab, Simulation } from "./Lab";
 
@@ -425,6 +426,11 @@ function Reader({ tools, compare = false }: Props & { compare?: boolean }) {
           <button className="button" onClick={() => setFocus(!focus)}>
             {focus ? "Exit focus mode" : "Focus mode"}
           </button>
+          {ids[active] && (
+            <Link className="button" to={"/copilot?paper=" + ids[active]}>
+              Ask this paper
+            </Link>
+          )}
           <button className="text-link" onClick={() => openModal("upload")}>
             Upload PDF
           </button>
@@ -464,8 +470,13 @@ function Reader({ tools, compare = false }: Props & { compare?: boolean }) {
         {selected.map((p) => (
           <div key={p.id}>
             <blockquote>{p.quote.slice(0, 300)}</blockquote>
-            <button className="text-link" onClick={()=>translate(p.quote.slice(0,2000))}>
-              {p.quote.length>2000?"Translate first 2,000 characters":"Translate selection"}
+            <button
+              className="text-link"
+              onClick={() => translate(p.quote.slice(0, 2000))}
+            >
+              {p.quote.length > 2000
+                ? "Translate first 2,000 characters"
+                : "Translate selection"}
             </button>
           </div>
         ))}
@@ -574,6 +585,7 @@ function Intelligence({ tools, path }: Props & { path: string }) {
               ? "AI review simulation"
               : "Test a contribution"}
         </h2>
+        {monitoring && <MonitorInbox tools={tools} />}
         {!review &&
           !monitoring &&
           snapshot.gaps.map((g) => (
@@ -829,6 +841,35 @@ function Editor({ tools, twin }: Props & { twin: boolean }) {
           {twin ? "Profile" : "Title"}
           <input value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
+        {twin ? (
+          <Link to="/learning" className="text-link">
+            Learn from my notes
+          </Link>
+        ) : (
+          <>
+            <Link className="text-link" to="/firewall">
+              Check the saved manuscript
+            </Link>
+            {tools.all("annotation").length > 0 && (
+              <details>
+                <summary>Insert a linked annotation</summary>
+                {tools.all("annotation").map((n) => (
+                  <button
+                    key={n.id}
+                    className="entry"
+                    onClick={() =>
+                      append(
+                        text(n.body.note) + " [" + text(n.body.passage) + "]",
+                      )
+                    }
+                  >
+                    {text(n.body.note)} · {text(n.body.quote).slice(0, 80)}
+                  </button>
+                ))}
+              </details>
+            )}
+          </>
+        )}
         {!twin && (
           <>
             <UploadText onLoad={setBody} />

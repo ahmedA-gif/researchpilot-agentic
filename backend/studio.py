@@ -26,6 +26,7 @@ from .sources import page_preview
 
 router = APIRouter(prefix="/api/v1/projects/{pid}/studio")
 KINDS = [
+    "session_turn", "deck", "triage",
     "analysis",
     "metadata",
     "profile",

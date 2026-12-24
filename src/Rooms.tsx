@@ -9,6 +9,7 @@ type Member = { id: string; name: string; role: string };
 type Message = {
   id: string;
   actor: string;
+  due?: string;
   text: string;
   kind: string;
   target: string;
@@ -45,6 +46,7 @@ export function Room({
   path: string;
   papers?: Paper[];
 }) {
+  const [due, setDue] = useState("");
   const [message, setMessage] = useState("");
   const [target, setTarget] = useState("");
   const [assignee, setAssignee] = useState("");
@@ -54,11 +56,13 @@ export function Room({
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [action, setAction] = useState(
-    path === "collections"
-      ? "collection"
-      : path === "requests"
-        ? "task"
-        : "comment",
+    path === "supervisor"
+      ? "milestone"
+      : path === "collections"
+        ? "collection"
+        : path === "requests"
+          ? "task"
+          : "comment",
   );
   const base = "/projects/" + pid;
   function request(payload?: unknown) {
@@ -75,7 +79,7 @@ export function Room({
   const query = useQuery({
     queryKey: ["room", pid, path],
     queryFn: () => request(),
-    refetchInterval: 15000,
+    refetchInterval: path === "supervisor" || token ? 5000 : 15000,
     retry: false,
   });
   async function send(kind: string, id = target) {
@@ -91,6 +95,7 @@ export function Room({
       } else
         await request({
           kind,
+          due: kind === "milestone" ? due : "",
           text: kind === "revoke" ? "Access revoked" : message,
           target: id,
           assignee,
@@ -133,14 +138,73 @@ export function Room({
   );
   const options =
     room.role === "owner"
-      ? ["comment", "task", "resolution", "suggestion"]
+      ? [
+          "comment",
+          "task",
+          "resolution",
+          "suggestion",
+          "milestone",
+          "revision",
+          "feedback",
+          "complete",
+        ]
       : room.role === "supervisor"
-        ? ["comment", "task", "review", "suggestion"]
+        ? [
+            "comment",
+            "task",
+            "review",
+            "suggestion",
+            "milestone",
+            "feedback",
+            "complete",
+          ]
         : room.role === "editor"
-          ? ["comment", "suggestion", "review"]
+          ? ["comment", "suggestion", "review", "revision"]
           : ["comment", "review"];
+  const milestones = room.messages.filter((m) => m.kind === "milestone");
+  const finished = (id: string) =>
+    room.messages.some((m) => m.kind === "complete" && m.target === id);
+  const pendingSteps = milestones.filter(
+    (m) =>
+      !finished(m.id) && (room.role !== "editor" || m.assignee === room.actor),
+  );
+  const done = milestones.filter((m) => finished(m.id)).length;
   return (
     <div className="studio-grid">
+      {(milestones.length > 0 || path === "supervisor") && (
+        <div className="sheet wide milestones">
+          <h2>
+            Thesis milestones · {done} of {milestones.length} complete
+          </h2>
+          <p>
+            Messages, feedback and submitted revisions are visible to everyone
+            in this project room. Invite a student as an editor or a supervisor
+            from Research Team.
+          </p>
+          <progress value={done} max={milestones.length || 1} />
+          {milestones.map((m) => {
+            const related = room.messages.filter((e) => e.target === m.id);
+            return (
+              <details key={m.id}>
+                <summary>
+                  {finished(m.id)
+                    ? "Completed"
+                    : related.some((v) => v.kind === "revision")
+                      ? "In review"
+                      : "Open"}{" "}
+                  · {m.text} · {m.due} ·{" "}
+                  {m.assignee ? name(m.assignee) : "Owner"}
+                </summary>
+                {related.map((v) => (
+                  <blockquote key={v.id}>
+                    {name(v.actor)} · {v.kind} · {v.text}
+                  </blockquote>
+                ))}
+              </details>
+            );
+          })}
+        </div>
+      )}
       <section className="sheet">
         <h2>{room.project}</h2>
         <p>
@@ -222,10 +286,58 @@ export function Room({
                 Activity
                 <select
                   value={action}
-                  onChange={(e) => setAction(e.target.value)}
+                  onChange={(e) => {
+                    setAction(e.target.value);
+                    setTarget("");
+                    setAssignee("");
+                  }}
                 >
                   {options.map((x) => (
                     <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {action === "milestone" && (
+              <>
+                <label>
+                  Due date
+                  <input
+                    type="date"
+                    value={due}
+                    onChange={(e) => setDue(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Student
+                  <select
+                    value={assignee}
+                    onChange={(e) => setAssignee(e.target.value)}
+                  >
+                    <option value="">Project owner</option>
+                    {room.members
+                      .filter((m) => m.role === "editor")
+                      .map((m) => (
+                        <option value={m.id} key={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </>
+            )}
+            {["revision", "feedback", "complete"].includes(action) && (
+              <label>
+                Milestone
+                <select
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
+                  <option value="">Choose a milestone</option>
+                  {pendingSteps.map((m) => (
+                    <option value={m.id} key={m.id}>
+                      {m.text}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -278,6 +390,9 @@ export function Room({
               className="button primary"
               disabled={
                 !message.trim() ||
+                (action === "milestone" && !due) ||
+                (["revision", "feedback", "complete"].includes(action) &&
+                  !target) ||
                 pending ||
                 (["review", "resolution"].includes(action) &&
                   !tasks.some((t) => t.id === target))

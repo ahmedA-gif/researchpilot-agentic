@@ -22,9 +22,22 @@ class Member(Contract):
 
 
 class Message(Contract):
-    kind: Literal["comment", "review", "suggestion", "task", "resolution", "collection", "revoke"]
+    kind: Literal[
+        "comment",
+        "review",
+        "suggestion",
+        "task",
+        "resolution",
+        "collection",
+        "revoke",
+        "milestone",
+        "revision",
+        "feedback",
+        "complete",
+    ]
     text: str = Field(min_length=1, max_length=12000)
     target: str = Field(default="", max_length=100)
+    due: str = Field(default="", max_length=10)
     documents: list[str] = Field(default_factory=list, max_length=100)
     assignee: str = Field(default="", max_length=100)
 
@@ -47,9 +60,10 @@ def snapshot(db, pid, actor="owner"):
         project = project_or_404(db, pid)
     else:
         from .db import Project
-        project = db.get(Project,pid)
+
+        project = db.get(Project, pid)
         if not project or project.demo:
-            raise HTTPException(404,"Project not found.")
+            raise HTTPException(404, "Project not found.")
     entries = activity(db, pid)
     revoked = {r.body["target"] for r in entries if r.body["kind"] == "revoke"}
     members = [
@@ -92,13 +106,31 @@ def send(db, pid, actor, message):
     allowed = {
         "reader": set(),
         "reviewer": {"comment", "review"},
-        "editor": {"comment", "review", "suggestion"},
-        "supervisor": {"comment", "review", "suggestion", "task"},
+        "editor": {"comment", "review", "suggestion", "revision"},
+        "supervisor": {"comment", "review", "suggestion", "task", "milestone", "feedback", "complete"},
     }
     if actor != "owner" and message.kind not in allowed[room["role"]]:
         raise HTTPException(403, "Your project role does not allow this action.")
     members = {m["id"] for m in room["members"]}
     tasks = {r["id"]: r for r in room["messages"] if r["kind"] == "task"}
+    if message.kind == "milestone":
+        from datetime import date
+
+        try:
+            date.fromisoformat(message.due)
+        except ValueError:
+            raise HTTPException(422, "Choose a milestone deadline.") from None
+        if message.assignee and message.assignee not in {m["id"] for m in room["members"] if m["role"] == "editor"}:
+            raise HTTPException(422, "Select an active student editor.")
+    if message.kind in {"revision", "feedback", "complete"}:
+        target = next((m for m in room["messages"] if m["kind"] == "milestone" and m["id"] == message.target), None)
+        events = [m for m in room["messages"] if m["target"] == message.target]
+        if not target or any(m["kind"] == "complete" for m in events):
+            raise HTTPException(409, "Select an open milestone.")
+        if message.kind == "revision" and actor != "owner" and target["assignee"] != actor:
+            raise HTTPException(403, "This milestone belongs to another researcher.")
+        if message.kind == "complete" and not any(m["kind"] == "revision" for m in events):
+            raise HTTPException(409, "Submit a revision before completion.")
     if message.kind == "collection":
         found = set(
             db.scalars(select(Document.id).where(Document.project_id == pid, Document.id.in_(message.documents)))

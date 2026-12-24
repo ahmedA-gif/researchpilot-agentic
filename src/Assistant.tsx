@@ -28,23 +28,8 @@ const browser = window as Window & {
   webkitSpeechRecognition?: Recognizer;
 };
 const Speech = browser.SpeechRecognition || browser.webkitSpeechRecognition;
-const languages = {
-  English: "en-US",
-  Spanish: "es-ES",
-  French: "fr-FR",
-  German: "de-DE",
-  Portuguese: "pt-BR",
-  Hindi: "hi-IN",
-  Urdu: "ur-PK",
-  Arabic: "ar-SA",
-  Chinese: "zh-CN",
-  Japanese: "ja-JP",
-  Korean: "ko-KR",
-  Italian: "it-IT",
-  Turkish: "tr-TR",
-  Bengali: "bn-IN",
-};
-type Language = keyof typeof languages;
+import { useSpeaker, locales as languages } from "./voice";
+type Language = string;
 type Tool = { to: string; name: string };
 export type Intent = {
   action: "open" | "search" | "unknown" | "translation";
@@ -105,6 +90,7 @@ export function Assistant({
   const [mode, change] = useState<"command" | "translate">(
     selection ? "translate" : "command",
   );
+  const speaker = useSpeaker();
   const [input, set] = useState(selection);
   const [source, from] = useState<Language>("English");
   const [language, to] = useState<Language>("Spanish");
@@ -129,6 +115,7 @@ export function Assistant({
     copy(false);
   }
   function record() {
+    speaker.stop();
     if (!Speech) return;
     if (recognition.current) {
       recognition.current.abort();
@@ -210,7 +197,15 @@ export function Assistant({
         answer.text !== "project"
       )
         fail("Create a project before using this tool.");
-      else show(answer);
+      else {
+        show(answer);
+        speaker.speak(
+          answer.action === "translation"
+            ? answer.text
+            : "Ready to open " + title(answer),
+          answer.action === "translation" ? language : "English",
+        );
+      }
     } catch (e) {
       fail(errorMessage(e));
     } finally {
@@ -223,6 +218,22 @@ export function Assistant({
   return (
     <Modal title="Research assistant" onClose={close}>
       <div className="assistant-pane">
+        {speaker.control}
+        {speaker.available && result && (
+          <button
+            className="text-link"
+            onClick={() =>
+              speaker.speak(
+                result.action === "translation" ? result.text : title(result),
+                result.action === "translation" ? language : "English",
+                undefined,
+                true,
+              )
+            }
+          >
+            Read reply aloud
+          </button>
+        )}
         <div className="mode-switch">
           {(["command", "translate"] as const).map((m) => (
             <button

@@ -37,7 +37,7 @@ class Reply(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
 
 
-tools = "overview library reader evidence investigations gaps novelty contradictions monitor twin experiments review manuscripts reports resources team collections requests activity simulation usage settings upload project run audit".split()
+tools = "overview library reader evidence investigations gaps novelty contradictions monitor twin experiments review manuscripts reports resources team collections requests activity simulation usage settings upload project run audit missions defense timeline firewall copilot radar detective slides learning supervisor universe".split()
 
 
 @router.post("/api/v1/assistant")

@@ -51,9 +51,9 @@ def claim_next(account_id=None) -> Lease | None:
         if db.bind.dialect.name == 'postgresql':
             query = query.with_for_update(skip_locked=True)
         run = db.scalar(query)
-        if run and run.stage == 'embedding':
+        if run and run.stage in {'embedding','interactive'}:
             run.status = 'failed'
-            run.error = 'Interrupted library search. Submit the query again.'
+            run.error = 'Interrupted interactive request. Submit it again.'
             run.completed = now
             return None
         if not run:

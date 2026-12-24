@@ -384,6 +384,8 @@ def run_action(run_id: str, body: Action):
                 emit(db, run.id, 'cancelled', 'The researcher cancelled this investigation.')
         else:
             lock_admission(db)
+            if run.stage=='interactive':
+                raise HTTPException(409,'Retry interactive turns in the original tool.')
             if run.status not in {'failed', 'needs_review'}:
                 raise HTTPException(409, 'Only a failed or interrupted investigation can be resumed.')
             if run.status == 'needs_review' and not run.error:
@@ -734,9 +736,10 @@ if settings.serverless:
     from .hosted import register
     register(app)
 
-from . import studio, rooms
+from . import studio, rooms, frontier
 
 app.include_router(studio.router)
+app.include_router(frontier.router)
 app.include_router(rooms.router)
 
 

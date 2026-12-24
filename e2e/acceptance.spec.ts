@@ -89,11 +89,11 @@ test("each navigation link loads its own workspace without runtime errors", asyn
   const launcher = nav.getByRole("button", {name:/All tools/});
   await launcher.click();
   const links = page.getByRole("dialog").getByRole("link");
-  await expect(links).toHaveCount(22);
+  await expect(links).toHaveCount(33);
   const paths = await links.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute("href")),
   );
-  expect(new Set(paths).size).toBe(22);
+  expect(new Set(paths).size).toBe(33);
   for (const [index, path] of paths.entries()) {
     await links.nth(index).click();
     await expect(page).toHaveURL(new URL(path!, page.url()).href);

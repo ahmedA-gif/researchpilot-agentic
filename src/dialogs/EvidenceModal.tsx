@@ -106,7 +106,7 @@ type PagePreview = {
   boxes: { left: number; top: number; width: number; height: number }[];
 };
 
-function PDFPage({
+export function PDFPage({
   projectId,
   evidenceId,
   claimId,

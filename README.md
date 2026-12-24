@@ -2,6 +2,8 @@
 
 [Read the illustrated project report](output/pdf/ResearchPilot.pdf) · [Open the hosted workspace](https://researchpilot-agentic-web.vercel.app)
 
+[Explore the ten Research Studio tools, voice controls and sharing safeguards](docs/RESEARCH-STUDIO.md).
+
 ResearchPilot is a local-first workspace for testing research hypotheses. An investigation saves its search plan, source passages, claim assessments, attempts to find counter-evidence, and independent critiques. Researchers approve a specific hypothesis revision before compiling an experiment passport. New sources can invalidate an approval while the original report stays available.
 
 See the [six-week implementation and validation record](docs/STUDIO.md) for specialist workflows, test results, operating limits and pending release criteria.

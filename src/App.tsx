@@ -47,7 +47,9 @@ import { Assistant, type Intent } from "./Assistant";
 import { CitationCheck } from "./CitationCheck";
 import { Login, AccountMenu } from "./dialogs/Login";
 
+import { Frontier, destinations } from "./Frontier";
 const groups = [
+  ["Research missions", destinations],
   [
     "Workspace",
     [
@@ -164,7 +166,10 @@ function WorkspaceApp() {
   const location = useLocation();
   const navigate = useNavigate();
   const [selected, setSelected] = useState(
-    () => localStorage.getItem("researchpilot.project.v1") || "",
+    () =>
+      new URLSearchParams(window.location.search).get("project") ||
+      localStorage.getItem("researchpilot.project.v1") ||
+      "",
   );
   const [modal, setModal] = useState<ModalName>(null);
   const [claim, setClaim] = useState<Artifact | null>(null);
@@ -454,6 +459,16 @@ function WorkspaceApp() {
             </NavLink>
           ))}
           <button
+            className="nav-link missions-launch"
+            onClick={() => {
+              setMobile(false);
+              navigate("/missions");
+            }}
+          >
+            <AudioLines size={17} />
+            Research studio
+          </button>
+          <button
             className="nav-link tools-launch"
             aria-haspopup="dialog"
             onClick={() => {
@@ -579,11 +594,15 @@ function WorkspaceApp() {
                       key={item.to}
                       path={item.to}
                       element={
-                        <Studio
-                          key={item.to}
-                          path={item.to.slice(1)}
-                          title={item.name}
-                        />
+                        destinations.some(([path]) => path === item.to) ? (
+                          <Frontier key={item.to} tool={item.to.slice(1)} />
+                        ) : (
+                          <Studio
+                            key={item.to}
+                            path={item.to.slice(1)}
+                            title={item.name}
+                          />
+                        )
                       }
                     />
                   ))}
