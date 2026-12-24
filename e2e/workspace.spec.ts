@@ -13,16 +13,17 @@ test('desktop research workspace connects example evidence and reports', async (
   // Measure the final layout independently of staggered entry transforms.
   await page.addStyleTag({content: ".bento-grid, .bento-grid * { animation: none !important; transition: none !important; }"});
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const question = await grid.getByRole('region', { name: /adaptive retrieval/i }).boundingBox();
-  const papers = await grid.getByRole('button', { name: /Papers in library/ }).boundingBox();
-  const directions = await grid.getByRole('button', { name: /Research directions/ }).boundingBox();
-  expect(question).not.toBeNull();
-  expect(papers).not.toBeNull();
-  expect(directions).not.toBeNull();
-  expect(question!.width).toBeGreaterThan(papers!.width * 2);
-  expect(papers!.y).toBeCloseTo(question!.y, 0);
-  expect(directions!.y).toBeGreaterThan(question!.y);
-  expect(directions!.y + directions!.height).toBeCloseTo(question!.y + question!.height, 0);
+  // The parent page may still be entering. Sample all bounds in one frame.
+  const [question, papers, directions] = await grid.evaluate(el =>
+    ['.research-hero', '.bento-papers', '.bento-directions'].map(selector => {
+      const {width, y, height} = el.querySelector(selector)!.getBoundingClientRect();
+      return {width, y, height};
+    })
+  );
+  expect(question.width).toBeGreaterThan(papers.width * 2);
+  expect(papers.y).toBeCloseTo(question.y, 0);
+  expect(directions.y).toBeGreaterThan(question.y);
+  expect(directions.y + directions.height).toBeCloseTo(question.y + question.height, 0);
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Knowledge Map' }).click();
   await expect(page.getByRole('img', { name: /Evidence graph with/ })).toBeVisible();
