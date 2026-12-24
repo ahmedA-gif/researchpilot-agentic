@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     database_url: str = 'sqlite:///.data/researchpilot.db'
     app_env: str = 'development'
     data_dir: Path = Path('.data')
+    fixture_access: bool = False
     pilot_password: str = ''
     cookie_secure: bool = False
     serverless: bool = False

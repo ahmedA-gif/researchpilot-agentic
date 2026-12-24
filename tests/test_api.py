@@ -110,11 +110,13 @@ def test_memory_distinguishes_verified_claims_and_user_decisions(api):
 
 def test_password_auth_and_logout(api, monkeypatch):
     client, _ = api
-    monkeypatch.setattr(settings, 'pilot_password', 'a-test-password')
-    main.app.state.password_hash = main.password_hasher.hash('a-test-password')
+    monkeypatch.setattr(settings, 'fixture_access', False)
+    credentials={'username':'researcher','password':'a-long-test-passphrase'}
     assert client.get('/api/v1/projects').status_code == 401
-    assert client.post('/api/v1/auth/login', json={'password': 'wrong'}).status_code == 401
-    response = client.post('/api/v1/auth/login', json={'password': 'a-test-password'})
+    assert client.post('/api/v1/auth/register',json=credentials).status_code==200
+    client.post('/api/v1/auth/logout')
+    assert client.post('/api/v1/auth/login', json={**credentials,'password':'wrong'}).status_code == 401
+    response = client.post('/api/v1/auth/login', json=credentials)
     assert response.status_code == 200
     assert 'httponly' in response.headers['set-cookie'].lower()
     assert client.get('/api/v1/projects').status_code == 200

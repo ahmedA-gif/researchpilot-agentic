@@ -9,6 +9,7 @@ from mcp.server.fastmcp import FastMCP
 from sqlalchemy import select
 from .db import Session, Project, Record, Run, Chunk, Document, RunEvent
 from .contracts import RunInput
+from .accounts import Ownership, identity
 from .sources import search_literature, retrieve, find_resources
 
 
@@ -26,6 +27,8 @@ def scope(required):
         project = db.get(Project, project_id)
         if not project or project.demo:
             raise ValueError('The configured project does not exist.')
+        # Only the trusted local operator chooses MCP_PROJECT_ID.
+        identity.set(db.scalar(select(Ownership.account_id).where(Ownership.project_id==project_id)))
     return project_id
 
 

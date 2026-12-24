@@ -23,14 +23,16 @@ import { useWorkspace } from "../workspace";
 import type { ModalName } from "../workspace";
 
 export function WorkspaceModal({
+  seed = "",
   type,
   onClose,
 }: {
+  seed?: string;
   type: Exclude<ModalName, "project" | null>;
   onClose: () => void;
 }) {
   if (type === "run") return <RunModal onClose={onClose} />;
-  if (type === "search") return <SearchModal onClose={onClose} />;
+  if (type === "search") return <SearchModal seed={seed} onClose={onClose} />;
   return <UploadModal onClose={onClose} />;
 }
 
@@ -124,9 +126,9 @@ function RunModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function SearchModal({ onClose }: { onClose: () => void }) {
+function SearchModal({ onClose, seed }: { onClose: () => void; seed: string }) {
   const { projectId, refresh, notify } = useWorkspace();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(seed);
   const [submitted, setSubmitted] = useState("");
   const [matches, setMatches] = useState<Record<string, LocationMatch | null>>(
     {},
@@ -301,7 +303,10 @@ function UploadModal({ onClose }: { onClose: () => void }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!file) return;
-    if(import.meta.env.VITE_HOSTED && file.size>4000000){setError("Upload a PDF smaller than 4 MB on this deployment.");return;}
+    if (import.meta.env.VITE_HOSTED && file.size > 4000000) {
+      setError("Upload a PDF smaller than 4 MB on this deployment.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -338,7 +343,9 @@ function UploadModal({ onClose }: { onClose: () => void }) {
           <p>
             {file
               ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
-              : import.meta.env.VITE_HOSTED ? "PDF · up to 4 MB · up to 100 pages" : "PDF · up to 25 MB · up to 100 pages"}
+              : import.meta.env.VITE_HOSTED
+                ? "PDF · up to 4 MB · up to 100 pages"
+                : "PDF · up to 25 MB · up to 100 pages"}
           </p>
           <span>
             Browse files

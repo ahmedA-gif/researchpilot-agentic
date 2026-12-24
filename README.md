@@ -6,6 +6,10 @@ ResearchPilot is a local-first workspace for testing research hypotheses. An inv
 
 See the [six-week implementation and validation record](docs/STUDIO.md) for specialist workflows, test results, operating limits and pending release criteria.
 
+## Accounts and assistant
+
+[Getting started, account recovery, migrating older projects and voice commands](docs/ACCOUNTS.md). Create a personal account, save the recovery code and choose **Create a project**. Use **Assistant** for multilingual commands or **Citation check** to find claims that need attention. The illustrated report describes the earlier owner pilot.
+
 ## Run locally
 
 Requires Node.js 20+ and Python 3.12 managed by uv. Tesseract is optional for scanned PDF pages.
@@ -61,15 +65,15 @@ Review the [human-annotated SciFact baseline and recommendations](docs/SCIFACT-B
 
 ## Deployment
 
-Docker Compose defines PostgreSQL, a FastAPI service that serves the compiled frontend, and a separate investigation worker. Set `DB_PASSWORD` to a URL-safe secret, `PILOT_PASSWORD` to a strong unique workspace password, `COOKIE_SECURE=true`, and `ALLOWED_ORIGIN` to your HTTPS origin. Put the loopback API behind a TLS reverse proxy. Back up both the database and uploaded file volume. In production, configure at least one persistent worker. The pilot uses one authenticated owner and revocable project-scoped guest links. Only distribute links from the authenticated HTTPS deployment. Local passwordless development trusts the loopback client.
+Docker Compose defines PostgreSQL, a FastAPI service that serves the compiled frontend, and a separate investigation worker. Set `DB_PASSWORD` to a URL-safe secret, `COOKIE_SECURE=true`, and `ALLOWED_ORIGIN` to your HTTPS origin. Put the loopback API behind a TLS reverse proxy. Back up both the database and uploaded file volume. In production, configure at least one persistent worker. Every account owns its projects and can create revocable project-scoped guest links. Only distribute links from the authenticated HTTPS deployment.
 
-This build uses a database queue and shared volume. Larger-corpus vector indexing, object storage, visual embeddings for figures, hosted tracing, and a deployed cloud environment are separate deployment and scale work.
+This build uses a database queue and shared volume. Larger-corpus vector indexing, object storage, visual embeddings for figures, and hosted tracing are separate deployment and scale work.
 
 ## Hosted pilot
 
 [Workspace](https://researchpilot-agentic-web.vercel.app) · [API health](https://researchpilot-agentic-api.vercel.app/api/v1/system/health)
 
-The frontend proxies /api to a separate FastAPI project. The workspace has one password-protected owner and revocable guest review links. The production database stores PDF bytes in PostgreSQL. Each function restores files on demand into temporary storage and verifies the document hash.
+The frontend proxies /api to a separate FastAPI project. Each account has a private workspace and revocable guest review links. The production database stores PDF bytes in PostgreSQL. Each function restores files on demand into temporary storage and verifies the document hash.
 
 To deploy your own pair, edit the API destination in deploy/web.json. Run the following with Python 3.12 and the Vercel CLI.
 
@@ -79,7 +83,7 @@ python deploy/stage.py
 (cd tmp/deploy/web && vercel link)
 ```
 
-Attach PostgreSQL to the API project and supply DATABASE_URL_UNPOOLED or DATABASE_URL. Set PILOT_PASSWORD, CRON_SECRET, ALLOWED_ORIGIN (the exact HTTPS web origin without trailing slash), NVIDIA_API_KEY and optional provider settings in the API production environment. Keep secrets out of the web project. Use dedicated empty staging directories for the first deployment.
+Attach PostgreSQL to the API project and supply DATABASE_URL_UNPOOLED or DATABASE_URL. Set CRON_SECRET, ALLOWED_ORIGIN (the exact HTTPS web origin without trailing slash), NVIDIA_API_KEY and optional provider settings in the API production environment. Keep secrets out of the web project. Use dedicated empty staging directories for the first deployment.
 
 ```sh
 python deploy/stage.py

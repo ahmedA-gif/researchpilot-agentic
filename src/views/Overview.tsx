@@ -12,18 +12,23 @@ import {
   Plus,
 } from "lucide-react";
 import { post } from "../api";
-import { text } from "../types";
+import { text, strings } from "../types";
 import { activeRun, artifactStatus, errorMessage } from "../utils";
 import { Empty, ExternalLink, SectionHead, Status } from "../ui";
 import { EvidenceGraph } from "../Graph";
 import { useWorkspace } from "../workspace";
 
-export function Overview() {
+export function Overview({ onCheck }: { onCheck: () => void }) {
   const { snapshot: s, projectId, openModal, inspectClaim } = useWorkspace();
   const navigate = useNavigate();
-  const supported = s.claims.filter(
-    (c) => text(c.body.status) === "supported",
+  const current = s.claims.filter((c) => !c.superseded);
+  const supported = current.filter(
+    (c) =>
+      text(c.body.status) === "supported" &&
+      !c.needs_revalidation &&
+      strings(c.body.evidence_ids).length > 0,
   ).length;
+  const pending = current.length - supported;
   const running = s.runs.filter(activeRun).length;
   const currentGaps = s.gaps.filter((gap) => !gap.superseded);
   if (!s.documents.length && !s.runs.length)
@@ -79,6 +84,36 @@ export function Overview() {
         </button>
       </div>
       <UpdateNotice />
+      {current.length > 0 && (
+        <button className="review-brief" onClick={onCheck}>
+          <div className="review-summary">
+            <strong>Citation check</strong>
+            <span>
+              {pending === 0
+                ? "All current claims have supporting links"
+                : pending === 1
+                  ? "1 claim needs review"
+                  : pending + " claims need review"}
+            </span>
+          </div>
+          <div className="evidence-meter" aria-hidden="true">
+            {Array.from({ length: 32 }, (_, i) => (
+              <i
+                key={i}
+                className={
+                  i < Math.round((32 * supported) / current.length)
+                    ? "linked"
+                    : ""
+                }
+                style={{ animationDelay: i * 17 + "ms" }}
+              />
+            ))}
+          </div>
+          <span>
+            Inspect claims <ArrowRight size={15} />
+          </span>
+        </button>
+      )}
       <div className="bento-grid">
         <section
           className="research-hero bento-panel"
@@ -121,7 +156,7 @@ export function Overview() {
           {
             area: "claims",
             label: "Evidence-linked claims",
-            value: s.claims.length,
+            value: current.length,
             note: `${supported} supported by verification`,
             icon: Network,
             path: "/evidence",

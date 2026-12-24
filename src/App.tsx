@@ -42,7 +42,10 @@ import { Settings } from "./views/Settings";
 import { ProjectModal } from "./dialogs/ProjectModal";
 import { WorkspaceModal } from "./dialogs/WorkspaceModal";
 import { EvidenceModal } from "./dialogs/EvidenceModal";
-import { Login } from "./dialogs/Login";
+import { AudioLines, ListChecks } from "lucide-react";
+import { Assistant, type Intent } from "./Assistant";
+import { CitationCheck } from "./CitationCheck";
+import { Login, AccountMenu } from "./dialogs/Login";
 
 const groups = [
   [
@@ -170,9 +173,11 @@ function WorkspaceApp() {
   const auth = useQuery({
     queryKey: ["session"],
     queryFn: () =>
-      api<{ authenticated: boolean; local_development: boolean }>(
-        "/auth/session",
-      ),
+      api<{
+        authenticated: boolean;
+        local_development: boolean;
+        username?: string;
+      }>("/auth/session"),
     retry: false,
   });
   const projects = useQuery({
@@ -215,7 +220,66 @@ function WorkspaceApp() {
       window.clearTimeout(timer);
     };
   }, [workspace.data?.runs.some(activeRun), projectId]);
-  const closeModal = useCallback(() => setModal(null), []);
+  const [assistant, setAssistant] = useState<string | null>(null);
+  const [audit, check] = useState(false);
+  const [seed, prefill] = useState("");
+  const closeAssistant = useCallback(() => setAssistant(null), []);
+  const closeAudit = useCallback(() => check(false), []);
+  const closeModal = useCallback(() => {
+    setModal(null);
+    prefill("");
+  }, []);
+  const openAssistant = useCallback(() => {
+    const selection = window.getSelection();
+    setAssistant(
+      selection?.anchorNode &&
+        document.querySelector("main")?.contains(selection.anchorNode)
+        ? selection.toString().trim().slice(0, 2000)
+        : "",
+    );
+  }, []);
+  function apply(intent: Intent) {
+    closeAssistant();
+    if (intent.action === "search") {
+      prefill(intent.text.slice(0, 500));
+      setModal("search");
+      return;
+    }
+    if (intent.action !== "open") return;
+    const id = intent.text;
+    if (id === "audit") {
+      check(true);
+      return;
+    }
+    if (
+      id === "upload" ||
+      id === "run" ||
+      id === "project" ||
+      id === "search"
+    ) {
+      setModal(id);
+      return;
+    }
+    const path = id === "overview" ? "/" : "/" + id;
+    if (nav.some((t) => t.to === path)) navigate(path);
+  }
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === "rp-account-update") window.location.replace("/");
+    };
+    const sessionChanged = () => window.location.replace("/");
+    const onRestore = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("storage", sync);
+    window.addEventListener("rp-expired", sessionChanged);
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("rp-expired", sessionChanged);
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, []);
   const closeClaim = useCallback(() => setClaim(null), []);
   const notify = useCallback((message: string) => setToast(message), []);
   const refresh = useCallback(() => {
@@ -246,6 +310,13 @@ function WorkspaceApp() {
   const closeTools = useCallback(() => setTools(false), []);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]") && !tools) return;
+      if (e.altKey && e.code === "KeyJ" && auth.data?.authenticated && !tools) {
+        e.preventDefault();
+        setMobile(false);
+        openAssistant();
+        return;
+      }
       if (e.key === "Escape" && !document.querySelector("dialog[open]"))
         setMobile(false);
       if (
@@ -262,7 +333,7 @@ function WorkspaceApp() {
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [projectId, modal, claim]);
+  }, [projectId, modal, claim, tools, openAssistant, auth.data?.authenticated]);
   useEffect(() => {
     setTools(false);
     window.scrollTo(0, 0);
@@ -291,19 +362,47 @@ function WorkspaceApp() {
     !auth.data?.authenticated ||
     (projects.error instanceof ApiError && projects.error.status === 401)
   )
-    return (
-      <Login
-        onSuccess={() => {
-          void cache.invalidateQueries();
-        }}
-      />
-    );
+    return <Login />;
+  const assistants = (
+    <>
+      <button
+        className="voice-launch"
+        title="Research assistant · Alt+J"
+        aria-label="Research assistant"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={openAssistant}
+      >
+        <AudioLines size={18} />
+        <span>Assistant</span>
+      </button>
+      {auth.data.username && <AccountMenu username={auth.data.username} />}
+    </>
+  );
   return (
     <div
       className={
         projects.data?.length === 0 ? "app-shell first-project" : "app-shell"
       }
     >
+      {assistant !== null && (
+        <Assistant
+          nav={nav}
+          selection={assistant}
+          ready={!!workspace.data}
+          close={closeAssistant}
+          apply={apply}
+        />
+      )}
+      {audit && workspace.data && (
+        <CitationCheck
+          claims={workspace.data.claims}
+          inspect={setClaim}
+          close={closeAudit}
+        />
+      )}
+      {projects.data?.length === 0 && (
+        <div className="welcome-controls">{assistants}</div>
+      )}
       {tools && <ToolDirectory close={closeTools} />}
       {mobile && (
         <button
@@ -393,6 +492,17 @@ function WorkspaceApp() {
           </div>
           <div className="topbar-actions">
             <Theme />
+            {projectId && workspace.data && (
+              <button
+                className="quick-audit"
+                title="Check citations"
+                aria-label="Check citations"
+                onClick={() => check(true)}
+              >
+                <ListChecks size={19} />
+              </button>
+            )}
+            {projectId && assistants}
             <button
               className="topbar-search"
               onClick={() => setModal("search")}
@@ -426,11 +536,15 @@ function WorkspaceApp() {
                 refresh,
                 notify,
                 openModal: setModal,
+                translate: setAssistant,
                 inspectClaim: setClaim,
               }}
             >
               <Routes key={projectId}>
-                <Route path="/" element={<Overview />} />
+                <Route
+                  path="/"
+                  element={<Overview onCheck={() => check(true)} />}
+                />
                 <Route path="/library" element={<Library />} />
                 <Route
                   path="/evidence"
@@ -493,7 +607,7 @@ function WorkspaceApp() {
                 />
               </Routes>
               {modal && modal !== "project" && (
-                <WorkspaceModal type={modal} onClose={closeModal} />
+                <WorkspaceModal seed={seed} type={modal} onClose={closeModal} />
               )}
               {claim && <EvidenceModal claim={claim} onClose={closeClaim} />}
             </WorkspaceContext.Provider>

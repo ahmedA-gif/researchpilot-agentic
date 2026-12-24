@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 // A single decorative canvas, painted only while visible. The ridges move
 // independently so the paper and its controls stay still during interaction.
-export function Horizon() {
+export function Horizon({ paused = false }: { paused?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
@@ -113,7 +113,7 @@ export function Horizon() {
       canvas.height = height * scale;
       ctx!.setTransform(scale, 0, 0, scale, 0, 0);
       draw(performance.now());
-      if (!motion.matches) frame = requestAnimationFrame(animate);
+      if (!motion.matches && !paused) frame = requestAnimationFrame(animate);
     }
     function move(e: PointerEvent) {
       const bounds = canvas.getBoundingClientRect();
@@ -138,6 +138,6 @@ export function Horizon() {
       document.removeEventListener("visibilitychange", sync);
       host.removeEventListener("pointermove", move);
     };
-  }, []);
+  }, [paused]);
   return <canvas className="horizon" ref={ref} aria-hidden="true" />;
 }

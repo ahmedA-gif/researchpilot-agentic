@@ -7,6 +7,7 @@ export type Workspace = {
   refresh: () => void;
   notify: (message: string) => void;
   openModal: (name: ModalName) => void;
+  translate: (passage: string) => void;
   inspectClaim: (claim: Artifact) => void;
 };
 export const WorkspaceContext = createContext<Workspace | null>(null);

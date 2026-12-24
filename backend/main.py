@@ -1,45 +1,42 @@
-"""ResearchPilot application API. The pilot has one authenticated owner workspace.
+"""ResearchPilot application API. Each account owns its own workspaces.
 
 Artifacts are always resolved within their project; decisions append ledger events
 rather than rewriting a source artifact. External connector results are untrusted.
 """
 import asyncio
 import os
-import hashlib
 import json
 import re
-import secrets
 import time
-from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
 import httpx
-from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Query, Header
 from fastapi.responses import JSONResponse, Response, StreamingResponse, FileResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, func, inspect, delete, update
+from sqlalchemy import select, func, inspect, update
 from sqlalchemy.exc import IntegrityError
 
 from .config import settings
+from . import accounts, assistant
+from .accounts import Ownership, identity
 from .storage import document_path
 from .contracts import ProjectInput, RunInput, Action, Budget
-from .db import Session, Project, Document, Chunk, Record, Run, RunEvent, SessionToken, init_db, record, emit
+from .db import Session, Project, Document, Chunk, Record, Run, RunEvent, init_db, record, emit
 from .handoffs import messages_for_run
 from .embedding_index import coverage
 from .sources import search_literature, import_paper, ingest_pdf, retrieve, find_resources, resolve_doi, page_preview
 
 
 API = '/api/v1'
-COOKIE = 'researchpilot_session'
 TERMINAL = {'completed', 'failed', 'cancelled', 'needs_review'}
-password_hasher = PasswordHasher()
-login_attempts: dict[str, deque] = defaultdict(deque)
 
 
 def serialize(row):
@@ -48,7 +45,7 @@ def serialize(row):
 
 def project_or_404(db, project_id):
     row = db.get(Project, project_id)
-    if not row or row.demo:
+    if not row or row.demo or db.scalar(select(Ownership.account_id).where(Ownership.project_id==project_id)) != identity.get():
         raise HTTPException(404, 'Project not found.')
     return row
 
@@ -70,26 +67,14 @@ def run_or_404(db, run_id):
 
 
 def local_development(request):
-    return settings.app_env == 'development' and not settings.pilot_password and request.client and request.client.host in {'127.0.0.1', '::1', 'testclient'}
-
-
-def authenticated(request):
-    if local_development(request):
-        return True
-    token = request.cookies.get(COOKIE, '')
-    if not token:
-        return False
-    with Session() as db:
-        session = db.get(SessionToken, hashlib.sha256(token.encode()).hexdigest())
-        return bool(session and session.expires > time.time())
+    return settings.app_env == 'development' and settings.fixture_access and not settings.pilot_password and request.client and request.client.host in {'127.0.0.1', '::1', 'testclient'}
 
 
 @asynccontextmanager
 async def lifespan(app):
-    if settings.app_env != 'development' and (not settings.pilot_password or not settings.cookie_secure):
-        raise RuntimeError('Production requires PILOT_PASSWORD and COOKIE_SECURE=true behind HTTPS.')
+    if settings.app_env != 'development' and (not settings.cookie_secure):
+        raise RuntimeError('Production requires COOKIE_SECURE=true behind HTTPS.')
     init_db()
-    app.state.password_hash = password_hasher.hash(settings.pilot_password) if settings.pilot_password else None
     worker = None
     if settings.inline_worker:
         from .worker import start_worker
@@ -103,6 +88,16 @@ async def lifespan(app):
 app = FastAPI(title='ResearchPilot', version='0.1.0', lifespan=lifespan)
 
 
+app.include_router(accounts.router)
+app.include_router(assistant.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation(request:Request,exc:RequestValidationError):
+    if request.url.path.startswith(API+'/auth/'):
+        return JSONResponse({'detail':'Enter a valid username and password. New passwords must contain at least 15 characters.'},status_code=422)
+    return await request_validation_exception_handler(request,exc)
+
 @app.middleware('http')
 async def security(request: Request, call_next):
     if request.url.path.startswith(API):
@@ -115,10 +110,18 @@ async def security(request: Request, call_next):
                 return JSONResponse({'detail': 'Request origin is not allowed.'}, status_code=403)
             if request.headers.get('x-requested-with') != 'ResearchPilot':
                 return JSONResponse({'detail': 'Missing application request header.'}, status_code=403)
-        public = {f'{API}/guest-room', f'{API}/auth/login', f'{API}/auth/session', f'{API}/system/health'}
-        if request.url.path not in public and not authenticated(request):
-            return JSONResponse({'detail': 'Sign in to access this workspace.'}, status_code=401)
-    response = await call_next(request)
+        public = {API+'/'+path for path in ('guest-room','auth/login','auth/register','auth/reset','auth/session','auth/logout','system/health')}
+        user = await run_in_threadpool(accounts.session_user, request)
+        request.state.username = user.username if user else None
+        if request.url.path not in public and not user and not local_development(request):
+            return JSONResponse({'detail':'Sign in to access this workspace.'}, status_code=401,headers={'Cache-Control':'no-store'})
+        token=identity.set(user.id if user else None)
+        try:
+            response=await call_next(request)
+        finally:
+            identity.reset(token)
+    else:
+        response=await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Referrer-Policy'] = 'same-origin'
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
@@ -144,49 +147,9 @@ def trusted_hosts():
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=trusted_hosts(), www_redirect=False)
 
 
-class LoginInput(BaseModel):
-    password: str = Field(min_length=1, max_length=1024)
-
-
 @app.get(f'{API}/auth/session')
-def auth_session(request: Request):
-    return {'authenticated': authenticated(request), 'local_development': bool(local_development(request))}
-
-
-@app.post(f'{API}/auth/login')
-def login(body: LoginInput, request: Request):
-    address = request.client.host if request.client else 'unknown'
-    attempts = login_attempts[address]
-    while attempts and attempts[0] < time.time() - 300:
-        attempts.popleft()
-    if len(attempts) >= 10:
-        raise HTTPException(429, 'Too many sign-in attempts. Try again in five minutes.')
-    attempts.append(time.time())
-    hashed = getattr(app.state, 'password_hash', None)
-    if not hashed:
-        raise HTTPException(401, 'Password sign-in is not configured.')
-    try:
-        password_hasher.verify(hashed, body.password)
-    except VerifyMismatchError:
-        raise HTTPException(401, 'Incorrect password.') from None
-    token = secrets.token_urlsafe(40)
-    with Session.begin() as db:
-        db.execute(delete(SessionToken).where(SessionToken.expires < time.time()))
-        db.add(SessionToken(token_hash=hashlib.sha256(token.encode()).hexdigest(), expires=time.time() + 43200))
-    attempts.clear()
-    response = JSONResponse({'authenticated': True})
-    response.set_cookie(COOKIE, token, max_age=43200, httponly=True, secure=settings.cookie_secure, samesite='strict')
-    return response
-
-
-@app.post(f'{API}/auth/logout')
-def logout(request: Request):
-    token = request.cookies.get(COOKIE, '')
-    with Session.begin() as db:
-        db.execute(delete(SessionToken).where(SessionToken.token_hash == hashlib.sha256(token.encode()).hexdigest()))
-    response = JSONResponse({'authenticated': False})
-    response.delete_cookie(COOKIE)
-    return response
+def auth_session(request:Request):
+    return {'authenticated': bool(identity.get() or local_development(request)), 'username':request.state.username,'local_development':bool(local_development(request))}
 
 
 @app.get(f'{API}/system/health')
@@ -211,17 +174,21 @@ def models():
 @app.get(f'{API}/projects')
 def list_projects():
     with Session() as db:
-        return [serialize(p) for p in db.scalars(select(Project).where(Project.demo.is_(False)).order_by(Project.created)).all()]
+        return [serialize(p) for p in db.scalars(select(Project).outerjoin(Ownership).where(Project.demo.is_(False),Ownership.account_id==identity.get()).order_by(Project.created)).all()]
 
 
 @app.post(f'{API}/projects', status_code=201)
 def create_project(body: ProjectInput):
+    if settings.serverless:
+        accounts.throttle("new-project",identity.get(),20,86400)
     with Session.begin() as db:
         project = Project(name=body.name.strip(), question=body.question.strip())
         if len(project.name) < 2:
             raise HTTPException(422, 'Enter a project name.')
         db.add(project)
         db.flush()
+        if identity.get():
+            db.add(Ownership(project_id=project.id,account_id=identity.get()))
         return serialize(project)
 
 
@@ -592,9 +559,12 @@ def resolve_document_doi(project_id: str, doi: str = Query(min_length=5, max_len
 
 @app.post(f'{API}/projects/{{project_id}}/documents', status_code=201)
 def upload_document(project_id: str, file: UploadFile = File()):
-    data = file.file.read(25 * 1024 * 1024 + 1)
-    if len(data) > 25 * 1024 * 1024:
-        raise HTTPException(413, 'PDF uploads are limited to 25 MB.')
+    limit = 4 if settings.serverless else 25
+    if settings.serverless:
+        accounts.throttle("pdf",identity.get(),12,86400)
+    data = file.file.read(limit * 1024 * 1024 + 1)
+    if len(data) > limit * 1024 * 1024:
+        raise HTTPException(413, f'PDF uploads are limited to {limit} MB.')
     try:
         with Session.begin() as db:
             project_or_404(db, project_id)

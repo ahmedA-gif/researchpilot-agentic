@@ -7,6 +7,8 @@ import App, { ErrorFallback } from "./App";
 import "./styles.css";
 import "./bento.css";
 import "./studio.css";
+import "./interface.css";
+import "./personal.css";
 document.documentElement.dataset.theme = localStorage.getItem("rp-theme") || "light";
 
 class ErrorBoundary extends Component<
@@ -43,4 +45,3 @@ createRoot(document.getElementById("root")!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
-import "./interface.css";

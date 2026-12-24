@@ -40,10 +40,13 @@ class Lease:
                 self.lost = True
 
 
-def claim_next() -> Lease | None:
+def claim_next(account_id=None) -> Lease | None:
     now = time.time()
     with Session.begin() as db:
         condition = or_(Run.status == 'queued', (Run.status == 'running') & (Run.lease_until < now))
+        if account_id:
+            from .accounts import Ownership
+            condition = condition & Run.project_id.in_(select(Ownership.project_id).where(Ownership.account_id==account_id))
         query = select(Run).where(condition).order_by(Run.created).limit(1)
         if db.bind.dialect.name == 'postgresql':
             query = query.with_for_update(skip_locked=True)

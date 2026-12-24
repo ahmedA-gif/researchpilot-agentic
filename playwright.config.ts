@@ -22,7 +22,7 @@ export default defineConfig({
       env: {
         DATABASE_URL: 'sqlite:///' + join(data, 'browser.db'),
         DATA_DIR: data, NVIDIA_API_KEY: '', APP_ENV: 'development',
-        PILOT_PASSWORD: '', INLINE_WORKER: 'false',
+        FIXTURE_ACCESS: 'true', PILOT_PASSWORD: '', INLINE_WORKER: 'false',
         ALLOWED_ORIGIN: frontend,
       },
     },

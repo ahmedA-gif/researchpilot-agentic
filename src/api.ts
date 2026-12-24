@@ -18,6 +18,12 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
+  if (
+    response.status === 401 &&
+    !path.startsWith("/auth/") &&
+    path !== "/guest-room"
+  )
+    window.dispatchEvent(new Event("rp-expired"));
   if (!response.ok) {
     const body = await response
       .json()

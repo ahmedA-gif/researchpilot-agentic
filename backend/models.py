@@ -67,6 +67,13 @@ class ModelRouter:
         # UTF-8 bytes are a conservative input-token upper bound. Reserve output
         # allowance before dispatch so parallel requests cannot overspend.
         token_reservation = len(json.dumps(payload, ensure_ascii=False).encode()) + payload.get('max_tokens', 0)
+        if settings.serverless:
+            from .accounts import throttle
+            from fastapi import HTTPException
+            try:
+                throttle("hosted-model","all",500,3600)
+            except HTTPException:
+                raise BudgetExceeded("The hourly model request limit has been reached.") from None
         reserve(self.run_id, strong, token_reservation)
         started = time.monotonic()
         result = None

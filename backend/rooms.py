@@ -42,7 +42,14 @@ def activity(db, pid):
 def snapshot(db, pid, actor="owner"):
     from .main import project_or_404
 
-    project = project_or_404(db, pid)
+    # Guest identity is resolved exclusively by the bearer-token route.
+    if actor == "owner":
+        project = project_or_404(db, pid)
+    else:
+        from .db import Project
+        project = db.get(Project,pid)
+        if not project or project.demo:
+            raise HTTPException(404,"Project not found.")
     entries = activity(db, pid)
     revoked = {r.body["target"] for r in entries if r.body["kind"] == "revoke"}
     members = [

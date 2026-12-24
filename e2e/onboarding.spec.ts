@@ -9,7 +9,7 @@ test("welcome tour, password and first project fit on desktop and phone", async 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await page.getByLabel("Workspace password").waitFor();
+    await page.getByLabel("Username").waitFor();
     await page.screenshot({
       path: info.outputPath("welcome-" + width + ".png"),
       animations: "disabled",

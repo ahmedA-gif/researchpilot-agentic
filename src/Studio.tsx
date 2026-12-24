@@ -394,7 +394,7 @@ function PagePane({
 }
 
 function Reader({ tools, compare = false }: Props & { compare?: boolean }) {
-  const { snapshot, openModal } = useWorkspace();
+  const { snapshot, openModal, translate } = useWorkspace();
   const [params] = useSearchParams();
   const docs = snapshot.documents;
   const [ids, setIds] = useState([
@@ -462,7 +462,12 @@ function Reader({ tools, compare = false }: Props & { compare?: boolean }) {
           <p>Select words in the extracted text or use an entire passage.</p>
         )}
         {selected.map((p) => (
-          <blockquote key={p.id}>{p.quote.slice(0, 300)}</blockquote>
+          <div key={p.id}>
+            <blockquote>{p.quote.slice(0, 300)}</blockquote>
+            <button className="text-link" onClick={()=>translate(p.quote.slice(0,2000))}>
+              {p.quote.length>2000?"Translate first 2,000 characters":"Translate selection"}
+            </button>
+          </div>
         ))}
         {!compare && (
           <>

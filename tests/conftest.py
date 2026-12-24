@@ -17,6 +17,7 @@ def api(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "init_db", lambda: Base.metadata.create_all(engine))
     monkeypatch.setattr(settings, "inline_worker", False)
     monkeypatch.setattr(settings, "app_env", "development")
+    monkeypatch.setattr(settings,"fixture_access",True)
     monkeypatch.setattr(settings, "pilot_password", "")
     monkeypatch.setattr(settings, "nvidia_api_key", "test-provider-key")
     monkeypatch.setattr(settings, "data_dir", tmp_path)
