@@ -142,6 +142,7 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    dialog?.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
     const cancel = (event: Event) => {
       event.preventDefault();
       onClose();

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Maximize2, Minus, Plus } from "lucide-react";
@@ -20,6 +21,7 @@ export function EvidenceGraph({
   onClaim: (claim: Artifact) => void;
   onExpand?: () => void;
 }) {
+  const navigate = useNavigate();
   const [zoom, setZoom] = useState(1);
   const [hover, setHover] = useState<string | null>(null);
   const graph = useQuery({
@@ -114,6 +116,19 @@ export function EvidenceGraph({
                   </>
                 )}
                 <g
+                  className="source-node"
+                  tabIndex={0}
+                  role="link"
+                  aria-label={`Read ${paper.title}`}
+                  onFocus={() => setHover(paper.id)}
+                  onBlur={() => setHover(null)}
+                  onClick={() =>
+                    navigate("/reader?paper=" + encodeURIComponent(paper.id))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter")
+                      navigate("/reader?paper=" + encodeURIComponent(paper.id));
+                  }}
                   onMouseEnter={() => setHover(paper.id)}
                   onMouseLeave={() => setHover(null)}
                 >
@@ -169,9 +184,11 @@ export function EvidenceGraph({
       )}
       <div className="graph-bottom">
         <span>
-          {compact
-            ? "Connected through evidence."
-            : "Select a claim to inspect its source."}
+          {papers.length
+            ? hover
+              ? papers.find((p) => p.id === hover)?.title
+              : "Select a source to read it or a claim to inspect it."
+            : "Add a paper to begin."}
         </span>
         <div>
           {!compact && (

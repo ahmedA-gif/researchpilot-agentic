@@ -1,3 +1,4 @@
+import { Welcome } from "../Welcome";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -22,11 +23,10 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
   }
   return (
     <div className="login-shell">
-      <div className="login-wordmark wordmark">
-        ResearchPilot
-      </div>
+      <Welcome />
       <form className="glass login-card" onSubmit={submit}>
-        <h1>Sign in</h1>
+        <h2>Sign in</h2>
+        <p>Enter your password to open your research workspace.</p>
         <label>
           Workspace password
           <input
@@ -38,7 +38,11 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <div className="error-box">{error}</div>}
+        {error && (
+          <div role="alert" className="error-box">
+            {error}
+          </div>
+        )}
         <button className="button primary" disabled={busy}>
           {busy ? (
             <Loader2 size={16} className="spin" />

@@ -1,3 +1,4 @@
+import { Horizon } from "../Horizon";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -24,29 +25,85 @@ export function Overview() {
     (c) => text(c.body.status) === "supported",
   ).length;
   const running = s.runs.filter(activeRun).length;
-  const currentGaps = s.gaps.filter(gap => !gap.superseded);
+  const currentGaps = s.gaps.filter((gap) => !gap.superseded);
+  if (!s.documents.length && !s.runs.length)
+    return (
+      <div className="overview-page page-enter">
+        <div className="overview-heading">
+          <h1>Research overview</h1>
+        </div>
+        <div className="bento-grid starter">
+          <section
+            className="research-hero bento-panel"
+            aria-labelledby="research-question"
+          >
+            <Horizon />
+            <div className="hero-copy">
+              <div className="eyebrow">YOUR RESEARCH QUESTION</div>
+              <h2 id="research-question">
+                {s.project.question || "What would you like to understand?"}
+              </h2>
+            </div>
+          </section>
+          <section className="bento-panel first-actions">
+            <h2>Start with a source</h2>
+            <p>Search for published work or bring a paper you already have.</p>
+            <button
+              className="button primary"
+              onClick={() => openModal("search")}
+            >
+              Find papers <ArrowRight size={16} />
+            </button>
+            <button className="button" onClick={() => openModal("upload")}>
+              Upload PDF
+            </button>
+            <button className="text-link" onClick={() => openModal("run")}>
+              Start an investigation instead <ArrowUpRight size={15} />
+            </button>
+          </section>
+        </div>
+      </div>
+    );
   return (
     <div className="page-enter overview-page">
       <div className="overview-heading">
         <div>
           <h1>Research overview</h1>
         </div>
-        <button className="button primary" onClick={() => openModal("run")}>
+        <button
+          className="button primary"
+          onClick={() => openModal(s.documents.length ? "run" : "upload")}
+        >
           <Plus size={16} />
-          New investigation
+          {s.documents.length ? "New investigation" : "Upload PDF"}
         </button>
       </div>
       <UpdateNotice />
       <div className="bento-grid">
-        <section className="research-hero bento-panel" aria-labelledby="research-question">
+        <section
+          className="research-hero bento-panel"
+          aria-labelledby="research-question"
+        >
+          <Horizon />
           <div className="hero-copy">
             <div className="eyebrow">CURRENT RESEARCH QUESTION</div>
             <h2 id="research-question">
               {s.project.question || "What would you like to understand next?"}
             </h2>
             <div className="hero-bottom">
-              <button className="text-link" onClick={() => openModal("run")}>
-                Explore this question
+              <button
+                className="text-link"
+                onClick={() =>
+                  running
+                    ? navigate("/investigations")
+                    : openModal(s.documents.length ? "run" : "search")
+                }
+              >
+                {running
+                  ? "Watch progress"
+                  : s.documents.length
+                    ? "Explore this question"
+                    : "Find relevant papers"}
                 <ArrowUpRight size={16} />
               </button>
             </div>
@@ -57,7 +114,7 @@ export function Overview() {
             area: "papers",
             label: "Papers in library",
             value: s.documents.length,
-            note: `${s.documents.filter(paper => paper.pages > 0).length} with full-text PDFs`,
+            note: `${s.documents.filter((paper) => paper.pages > 0).length} with full-text PDFs`,
             icon: BookOpen,
             path: "/library",
           },
@@ -73,7 +130,7 @@ export function Overview() {
             area: "directions",
             label: "Research directions",
             value: currentGaps.length,
-            note: `${currentGaps.filter(gap => artifactStatus(gap) === "approved").length} approved`,
+            note: `${currentGaps.filter((gap) => artifactStatus(gap) === "approved").length} approved`,
             icon: Compass,
             path: "/gaps",
           },
@@ -86,7 +143,11 @@ export function Overview() {
             path: "/investigations",
           },
         ].map(({ area, label, value, note, icon: Icon, path }) => (
-          <button className={`metric bento-panel bento-${area}`} key={label} onClick={() => navigate(path)}>
+          <button
+            className={`metric bento-panel bento-${area}`}
+            key={label}
+            onClick={() => navigate(path)}
+          >
             <div className="metric-label">
               {label}
               <Icon size={16} />
@@ -155,7 +216,10 @@ export function Overview() {
             label="Recent papers"
             count={s.documents.length}
             action={
-              <button className="text-link" onClick={() => navigate("/library")}>
+              <button
+                className="text-link"
+                onClick={() => navigate("/library")}
+              >
                 View library
                 <ArrowUpRight size={14} />
               </button>
@@ -168,7 +232,9 @@ export function Overview() {
                   <span className="paper-source">{paper.source}</span>
                   <div className="reading-title">
                     <h3>
-                      <ExternalLink href={paper.url}>{paper.title}</ExternalLink>
+                      <ExternalLink href={paper.url}>
+                        {paper.title}
+                      </ExternalLink>
                     </h3>
                     <p>
                       {paper.authors.slice(0, 2).join(", ")}
@@ -181,7 +247,9 @@ export function Overview() {
                   <button
                     className="icon-button"
                     aria-label={`View ${paper.title}`}
-                    onClick={() => navigate("/library")}
+                    onClick={() =>
+                      navigate("/reader?paper=" + encodeURIComponent(paper.id))
+                    }
                   >
                     <ArrowUpRight size={17} />
                   </button>

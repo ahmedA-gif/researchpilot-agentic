@@ -85,7 +85,10 @@ test("each navigation link loads its own workspace without runtime errors", asyn
   });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  const links = nav.getByRole("link");
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  const launcher = nav.getByRole("button", {name:/All tools/});
+  await launcher.click();
+  const links = page.getByRole("dialog").getByRole("link");
   await expect(links).toHaveCount(22);
   const paths = await links.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute("href")),
@@ -95,6 +98,7 @@ test("each navigation link loads its own workspace without runtime errors", asyn
     await links.nth(index).click();
     await expect(page).toHaveURL(new URL(path!, page.url()).href);
     await expect(page.locator("main h1").first(), path!).toBeVisible();
+    await launcher.click();
     await expect(links.nth(index)).toHaveAttribute("aria-current", "page");
   }
   expect(errors).toEqual([]);

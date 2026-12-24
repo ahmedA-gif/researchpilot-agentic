@@ -8,12 +8,26 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { ChevronDown, CircleHelp, Menu, Plus, Search, X } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutGrid,
+  LibraryBig,
+  Workflow,
+  Network,
+  FileText,
+  Settings2,
+  Blocks,
+  Menu,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import { Studio, Theme, MapExplorer } from "./Studio";
 import { GuestRoom } from "./Rooms";
 import { api, ApiError } from "./api";
 import type { Artifact, Project, Snapshot } from "./types";
-import { Empty, Loading } from "./ui";
+import { Welcome } from "./Welcome";
+import { Empty, Loading, Modal } from "./ui";
 import { activeRun, errorMessage } from "./utils";
 import { WorkspaceContext } from "./workspace";
 import type { ModalName } from "./workspace";
@@ -83,6 +97,60 @@ const nav = groups.flatMap(([, items]) =>
   items.map(([to, name]) => ({ to, name })),
 );
 
+const primary = [
+  ["/", LayoutGrid],
+  ["/library", LibraryBig],
+  ["/investigations", Workflow],
+  ["/evidence", Network],
+  ["/reports", FileText],
+] as const;
+
+function ToolDirectory({ close }: { close: () => void }) {
+  const [term, setTerm] = useState("");
+  const matches = nav.filter((item) =>
+    item.name.toLowerCase().includes(term.trim().toLowerCase()),
+  );
+  const navigate = useNavigate();
+  return (
+    <Modal title="All tools" onClose={close}>
+      <div className="directory">
+        <input
+          data-initial-focus
+          type="search"
+          aria-label="Search tools"
+          placeholder="Search tools, e.g. peer review"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && matches.length) {
+              navigate(matches[0].to);
+              close();
+            }
+          }}
+        />
+        <div className="tool-results">
+          {!matches.length && <p>No matching tools. Try a shorter name.</p>}
+          {groups.map(([name, items]) => {
+            const results = items.filter(([path]) =>
+              matches.some((item) => item.to === path),
+            );
+            return results.length ? (
+              <section key={name}>
+                <h3>{name}</h3>
+                {results.map(([to, label]) => (
+                  <NavLink key={to} to={to} onClick={close}>
+                    {label}
+                  </NavLink>
+                ))}
+              </section>
+            ) : null;
+          })}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 export default function App() {
   if (window.location.pathname === "/room") return <GuestRoom />;
   return <WorkspaceApp />;
@@ -125,19 +193,28 @@ function WorkspaceApp() {
     retry: false,
   });
   useEffect(() => {
-    if (!import.meta.env.VITE_HOSTED || !workspace.data?.runs.some(activeRun)) return;
+    if (!import.meta.env.VITE_HOSTED || !workspace.data?.runs.some(activeRun))
+      return;
     // A lease prevents two open tabs from processing the same run.
     let disposed = false;
     let timer: number;
     async function dispatch() {
       try {
-        await fetch("/api/v1/hosted-worker", {method:"POST", headers:{"X-Requested-With":"ResearchPilot"}});
-      } catch { /* retry after lease expiry on network interruption */ }
-      if(!disposed) timer=window.setTimeout(dispatch,15000);
+        await fetch("/api/v1/hosted-worker", {
+          method: "POST",
+          headers: { "X-Requested-With": "ResearchPilot" },
+        });
+      } catch {
+        /* retry after lease expiry on network interruption */
+      }
+      if (!disposed) timer = window.setTimeout(dispatch, 15000);
     }
     void dispatch();
-    return ()=>{disposed=true;window.clearTimeout(timer)};
-  }, [workspace.data?.runs.some(activeRun),projectId]);
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer);
+    };
+  }, [workspace.data?.runs.some(activeRun), projectId]);
   const closeModal = useCallback(() => setModal(null), []);
   const closeClaim = useCallback(() => setClaim(null), []);
   const notify = useCallback((message: string) => setToast(message), []);
@@ -153,10 +230,43 @@ function WorkspaceApp() {
   useEffect(() => {
     setMobile(false);
   }, [location.pathname]);
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 761px)");
+    function reset() {
+      if (desktop.matches) setMobile(false);
+    }
+    desktop.addEventListener("change", reset);
+    return () => desktop.removeEventListener("change", reset);
+  }, []);
   const choose = (id: string) => {
     setSelected(id);
     localStorage.setItem("researchpilot.project.v1", id);
   };
+  const [tools, setTools] = useState(false);
+  const closeTools = useCallback(() => setTools(false), []);
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]"))
+        setMobile(false);
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        projectId &&
+        !modal &&
+        !claim
+      ) {
+        e.preventDefault();
+        setMobile(false);
+        setTools((current) => !current);
+      }
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [projectId, modal, claim]);
+  useEffect(() => {
+    setTools(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const pageName =
     nav.find((item) => item.to === location.pathname)?.name ||
     "Workspace settings";
@@ -189,7 +299,12 @@ function WorkspaceApp() {
       />
     );
   return (
-    <div className="app-shell">
+    <div
+      className={
+        projects.data?.length === 0 ? "app-shell first-project" : "app-shell"
+      }
+    >
+      {tools && <ToolDirectory close={closeTools} />}
       {mobile && (
         <button
           className="sidebar-scrim"
@@ -223,38 +338,56 @@ function WorkspaceApp() {
           </button>
         </div>
         <nav aria-label="Main navigation">
-          {groups.map(([group, items]) => (
-            <div className="nav-group" key={group}>
-              <div className="nav-caption">{group}</div>
-              {items.map(([to, name]) => (
-                <NavLink key={to} to={to} end={to === "/"} className="nav-link">
-                  {name}
-                  {to === "/library" && workspace.data && (
-                    <span className="nav-count">
-                      {workspace.data.documents.length}
-                    </span>
-                  )}
-                  {to === "/investigations" &&
-                    workspace.data?.runs.some(activeRun) && (
-                      <i className="live-dot" />
-                    )}
-                </NavLink>
-              ))}
-            </div>
+          {primary.map(([to, Icon]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className="nav-link"
+              onClick={() => setMobile(false)}
+            >
+              <Icon size={17} />
+              {nav.find((item) => item.to === to)?.name}
+              {to === "/investigations" &&
+                workspace.data?.runs.some(activeRun) && (
+                  <i className="live-dot" />
+                )}
+            </NavLink>
           ))}
+          <button
+            className="nav-link tools-launch"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setMobile(false);
+              setTools(true);
+            }}
+          >
+            <Blocks size={17} />
+            All tools{" "}
+            <kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl+"}K</kbd>
+          </button>
+          <NavLink
+            className="nav-link settings-link"
+            to="/settings"
+            onClick={() => setMobile(false)}
+          >
+            <Settings2 size={17} />
+            Settings
+          </NavLink>
         </nav>
       </aside>
-      <div className="main-shell">
+      <div className="main-shell" inert={mobile || undefined}>
         <header className="topbar">
           <div className="breadcrumb">
             <button
               className="icon-button mobile-menu"
               aria-label="Open navigation"
+              aria-expanded={mobile}
               onClick={() => setMobile(true)}
             >
               <Menu size={20} />
             </button>
-            <span>Workspace</span>
+            <span>{workspace.data?.project.name || "Workspace"}</span>
             <span className="breadcrumb-slash">/</span>
             <strong>{pageName}</strong>
           </div>
@@ -268,14 +401,6 @@ function WorkspaceApp() {
               <Search size={16} />
               <span>Find literature</span>
               <span className="keycap">↗</span>
-            </button>
-            <div className="top-divider" />
-            <button
-              className="icon-button"
-              aria-label="Help and settings"
-              onClick={() => navigate("/settings")}
-            >
-              <CircleHelp size={18} />
             </button>
           </div>
         </header>
@@ -373,21 +498,7 @@ function WorkspaceApp() {
               {claim && <EvidenceModal claim={claim} onClose={closeClaim} />}
             </WorkspaceContext.Provider>
           ) : (
-            <Empty
-              title="A new place for your research"
-              action={
-                <button
-                  className="button primary"
-                  onClick={() => setModal("project")}
-                >
-                  <Plus size={16} />
-                  Create a project
-                </button>
-              }
-            >
-              Give your investigation a name and a question. We’ll keep the
-              evidence connected.
-            </Empty>
+            <Welcome create={() => setModal("project")} />
           )}
         </main>
       </div>
