@@ -38,7 +38,7 @@ const descriptions = [
   "Check data access, methods, missing parameters and inconsistencies.",
   "Build a talk from audited statements with links back to the papers.",
   "Review learning patterns before approving future research preferences.",
-  "Connect revisions, milestones and feedback in a shared room.",
+  "Replay shared evidence, compare revisions and track milestones.",
   "Rotate a living map of authors, papers, claims and questions.",
 ];
 
@@ -65,6 +65,7 @@ function Catalog() {
       </div>
       <div className="mission-foot">
         {snapshot.documents.length} sources in this project{" "}
+        <Link to="/supervisor">Shared Evidence Replay ↗</Link>
         <Link to="/library">Library ↗</Link>
         <Link to="/monitor">Literature monitor ↗</Link>
         <Link to="/manuscripts">Manuscripts ↗</Link>

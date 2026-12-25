@@ -43,6 +43,8 @@ const shortcuts: Record<string, string> = {
   "new investigation": "run",
   "show evidence": "evidence",
   home: "overview",
+  "shared evidence replay": "supervisor",
+  "open replay": "supervisor",
   "check citations": "audit",
   "review claims": "audit",
   "citation check": "audit",

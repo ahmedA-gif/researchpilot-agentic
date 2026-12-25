@@ -1,0 +1,478 @@
+body {
+  isolation: isolate;
+}
+.atlas-light {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 460px;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 78% 8%,
+      color-mix(in srgb, var(--pine) 10%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(ellipse at 45% -25%, #f9bc6f26, transparent 56%);
+}
+.atlas-light svg {
+  width: 108%;
+  height: 100%;
+  margin-left: -4%;
+  fill: none;
+  stroke: var(--pine);
+  opacity: 0.095;
+  mask-image: linear-gradient(to left, black, transparent 78%);
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  transition: transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.atlas-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #357769, #72d7bd, #efa952);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.topbar {
+  background: color-mix(in srgb, var(--ground) 78%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+.sidebar .nav-link.active {
+  background: linear-gradient(110deg, var(--soft), transparent);
+  box-shadow: inset 3px 0 var(--pine);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-light path {
+    animation: atlas-trace 1.45s cubic-bezier(0.23, 0.68, 0.31, 1) backwards;
+    stroke-dasharray: 1;
+  }
+  .page-heading h1,
+  .overview-heading h1,
+  .access-form h1,
+  .guest > h1 {
+    animation: atlas-type 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .studio-grid > .sheet,
+  .login-card,
+  .page-enter > .glass,
+  .overview-page .bento-panel,
+  .replay,
+  .modal {
+    animation: atlas-panel 0.54s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .studio-grid > .sheet:nth-child(even),
+  .page-enter > .glass:nth-child(even) {
+    animation-delay: 0.09s;
+  }
+  .library-row,
+  .turn-history,
+  .direction-item,
+  .entry,
+  .access-form {
+    animation: atlas-panel 0.38s backwards;
+  }
+  :is(.library-row, .direction-item, .entry):nth-child(2) {
+    animation-delay: 0.045s;
+  }
+  :is(.library-row, .direction-item, .entry):nth-child(3) {
+    animation-delay: 0.09s;
+  }
+  :is(.library-row, .direction-item, .entry):nth-child(n + 4) {
+    animation-delay: 0.135s;
+  }
+  :is(
+    .button,
+    .nav-link,
+    .quick-audit,
+    .bento-panel.metric,
+    .library-row,
+    .project-selector,
+    .turn-history,
+    .topbar-search
+  ) {
+    transition:
+      box-shadow 0.25s,
+      translate 0.25s,
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+  :is(.button, .nav-link, .replay button):active:not(:disabled) {
+    scale: 0.97;
+  }
+  :is(.button, .quick-audit, .topbar-search):hover:not(:disabled) {
+    translate: 0 -2px;
+    box-shadow: 0 6px 20px #0319191a;
+  }
+  :is(.library-row, .turn-history, .nav-link):hover {
+    box-shadow: inset 3px 0 var(--pine);
+    background-color: var(--soft);
+  }
+  .replay-scene article {
+    animation: atlas-panel 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .replay-scene h3 {
+    animation: atlas-type 0.69s 0.06s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .replay-signal i {
+    animation: wave-bar 1.45s ease-in-out 3 alternate;
+  }
+  .replay-signal i:nth-child(2n) {
+    animation-delay: 0.25s;
+  }
+  .replay-ribbon path {
+    animation: tide 4s ease-in-out alternate;
+    transform-origin: center;
+  }
+  .replay-ribbon path:nth-child(2n) {
+    animation-delay: -1.3s;
+  }
+  .replay-ribbon g {
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .replay-source blockquote {
+    animation: ink-sweep 0.9s 0.2s both;
+    background: linear-gradient(90deg, #ffce8140, #ffce8114) no-repeat;
+  }
+}
+@keyframes atlas-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes atlas-type {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 12px;
+  }
+  to {
+    clip-path: inset(-10%);
+    translate: 0;
+  }
+}
+@keyframes atlas-panel {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes wave-bar {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes tide {
+  from {
+    transform: scaleY(0.7) rotate(4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ink-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+.replay {
+  min-width: 0;
+  border-radius: 20px;
+  background: #092333;
+  color: #f9f5e9;
+  box-shadow: 0 20px 38px -26px #00162288;
+  overflow: hidden;
+  font-size: 14px;
+}
+.replay header,
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.replay header {
+  justify-content: space-between;
+  padding: 19px clamp(16px, 2vw, 30px);
+  border-bottom: 1px solid #ffffff25;
+  background: #071e2b;
+}
+.replay button:not(.button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  color: inherit;
+  border: none;
+  text-align: left;
+  font: inherit;
+  padding: 4px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.replay button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.replay header button:first-child {
+  font-size: clamp(16px, 1.4vw, 22px);
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.replay header button:last-child,
+.replay .replay-producer > button {
+  color: #9ae6d6;
+  font-size: 14px;
+}
+.replay-signal {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.replay-signal i {
+  background: #93e2cf;
+  height: 9px;
+  width: 2px;
+}
+.replay-signal i:nth-child(2n) {
+  height: 17px;
+}
+.replay-signal i:nth-child(3) {
+  height: 25px;
+  background: #f8c177;
+}
+.replay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.45fr) minmax(215px, 1fr);
+}
+.replay-film {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.replay-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 95% 90%, #92623a99, transparent 35%),
+    radial-gradient(ellipse at 70% 75%, #176266, #0d3041 55%, #092333);
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 320px;
+}
+.replay-ribbon {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 215px;
+  pointer-events: none;
+  mask-image: linear-gradient(30deg, #0004, black);
+}
+.replay-scene article {
+  padding: clamp(20px, 3.2vw, 62px);
+  overflow-wrap: anywhere;
+  max-height: 490px;
+  overflow: auto;
+  text-shadow: 0 2px 7px #082133;
+}
+.replay-kicker,
+.replay-chapters span {
+  font: 600 11px/1.45 monospace;
+  letter-spacing: 0.13em;
+  color: #ffd798;
+  text-transform: uppercase;
+}
+.replay-scene h3 {
+  color: #fcf9ea;
+  font:
+    400 clamp(24px, 2.55vw, 49px) / 1.13 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  max-width: 34ch;
+  margin: 20px 0;
+}
+.replay .replay-scene p,
+.replay .replay-by,
+.replay .replay-tools p {
+  color: #d3e7e6;
+  line-height: 1.6;
+}
+.replay .replay-by {
+  font-size: 13px;
+}
+.replay .replay-scene .replay-source {
+  display: block;
+  max-width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #041922aa;
+  backdrop-filter: blur(12px);
+  color: #f8edd8;
+  overflow-wrap: anywhere;
+}
+.replay-source a {
+  color: #98eedc;
+}
+.replay blockquote {
+  margin: 8px 0;
+  padding: 8px;
+  line-height: 1.6;
+  border-left: 2px solid #ffce81;
+  color: inherit;
+}
+.replay-controls {
+  padding: 16px 22px;
+  background: #071e2b;
+}
+.replay-controls input[type="range"] {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  accent-color: #ffc577;
+  height: 8px;
+  cursor: pointer;
+}
+.replay-controls button:not(.button) {
+  border-radius: 50%;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+.replay-controls button.replay-play {
+  background: #b6f4e5;
+  color: #092333;
+  width: 42px;
+  height: 42px;
+}
+.studio .replay select {
+  background: #102f40;
+  color: #f6fbf9;
+  border: 1px solid #ffffff38;
+  border-radius: 9px;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+  margin: 0;
+}
+.studio .replay-controls select {
+  width: auto;
+  margin-left: auto;
+}
+.replay-grid aside {
+  padding: 16px;
+  min-width: 0;
+  border-left: 1px solid #ffffff24;
+}
+.replay-chapters {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 10px;
+  scrollbar-width: thin;
+}
+.replay-chapters button:not(.button) {
+  display: grid;
+  width: 100%;
+  padding: 13px;
+  gap: 5px;
+  border-radius: 9px;
+}
+.replay-chapters strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.replay-chapters button[aria-current="step"] {
+  background: #184854;
+  box-shadow: inset 3px 0 #91e6d3;
+}
+.replay-chapters button:hover,
+.replay-controls button:enabled:hover {
+  background: #246371;
+  color: #fff;
+}
+.replay-producer {
+  padding: 14px 22px;
+  border-top: 1px solid #ffffff25;
+}
+.replay-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.replay-tools > div {
+  min-width: 0;
+}
+.replay .replay-tools h3,
+.replay .replay-tools h4 {
+  color: white;
+}
+.replay-tools .button {
+  margin-block: 12px;
+}
+.replay.replay-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow: auto;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.replay-focus .replay-grid {
+  flex: 1;
+}
+.replay-focus .replay-chapters,
+.replay-focus .replay-scene article {
+  max-height: 70vh;
+}
+body:has(.replay-focus) {
+  overflow: hidden;
+}
+@media (max-width: 880px) {
+  .replay-grid,
+  .replay-tools {
+    grid-template-columns: 100%;
+  }
+  .replay-grid aside {
+    border-top: 1px solid #ffffff20;
+    padding: 12px;
+  }
+  .replay-chapters {
+    max-height: 148px;
+  }
+  .replay-scene article {
+    max-height: 345px;
+  }
+  .replay-controls {
+    padding: 14px 10px;
+    gap: 4px;
+  }
+  .replay-scene {
+    min-height: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-light svg {
+    transition: none;
+  }
+}

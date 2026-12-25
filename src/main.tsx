@@ -1,3 +1,4 @@
+import { Atmosphere } from "./Atmosphere";
 import { Component, StrictMode } from "react";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,7 +10,9 @@ import "./bento.css";
 import "./studio.css";
 import "./interface.css";
 import "./personal.css";
-document.documentElement.dataset.theme = localStorage.getItem("rp-theme") || "light";
+import "./cinema.css";
+document.documentElement.dataset.theme =
+  localStorage.getItem("rp-theme") || "light";
 
 class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -39,6 +42,7 @@ createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <QueryClientProvider client={client}>
         <BrowserRouter>
+          <Atmosphere />
           <App />
         </BrowserRouter>
       </QueryClientProvider>

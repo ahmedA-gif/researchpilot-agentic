@@ -34,6 +34,10 @@ class Message(Contract):
         "revision",
         "feedback",
         "complete",
+        "hypothesis",
+        "finding",
+        "recap",
+        "decision",
     ]
     text: str = Field(min_length=1, max_length=12000)
     target: str = Field(default="", max_length=100)
@@ -48,7 +52,9 @@ def member_rows(db, pid):
 
 def activity(db, pid):
     return list(
-        db.scalars(select(Record).where(Record.project_id == pid, Record.kind == "room").order_by(Record.created))
+        db.scalars(
+            select(Record).where(Record.project_id == pid, Record.kind == "room").order_by(Record.created, Record.id)
+        )
     )
 
 
@@ -106,8 +112,18 @@ def send(db, pid, actor, message):
     allowed = {
         "reader": set(),
         "reviewer": {"comment", "review"},
-        "editor": {"comment", "review", "suggestion", "revision"},
-        "supervisor": {"comment", "review", "suggestion", "task", "milestone", "feedback", "complete"},
+        "editor": {"comment", "review", "suggestion", "revision", "hypothesis"},
+        "supervisor": {
+            "comment",
+            "review",
+            "suggestion",
+            "task",
+            "milestone",
+            "feedback",
+            "complete",
+            "hypothesis",
+            "decision",
+        },
     }
     if actor != "owner" and message.kind not in allowed[room["role"]]:
         raise HTTPException(403, "Your project role does not allow this action.")
@@ -152,7 +168,23 @@ def send(db, pid, actor, message):
             raise HTTPException(409, "A review has already been submitted for this request.")
         if message.kind == "review" and (task["actor"] == actor or task["assignee"] not in ("", actor)):
             raise HTTPException(403, "Independent review requires an eligible reviewer.")
-    record(db, pid, "room", message.model_dump() | {"actor": actor})
+    body = message.model_dump() | {"actor": actor}
+    if message.kind != "collection":
+        body["documents"] = []
+    if message.kind in ("recap", "finding"):
+        from .replay import publish
+
+        body.update(publish(db, pid, room, message))
+        body["target"] = ""
+    if (
+        message.kind in ("decision", "hypothesis")
+        and message.target
+        and not any(
+            e["id"] == message.target and e["kind"] in ("hypothesis", "finding", "decision") for e in room["messages"]
+        )
+    ):
+        raise HTTPException(422, "Select a shared hypothesis, finding or decision.")
+    record(db, pid, "room", body)
     return snapshot(db, pid, actor)
 
 

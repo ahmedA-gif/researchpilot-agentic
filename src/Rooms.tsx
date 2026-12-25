@@ -3,10 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { api, post } from "./api";
 import type { Paper } from "./types";
 import { errorMessage } from "./utils";
+import { Replay } from "./Replay";
 import { Loading, Note } from "./ui";
 
 type Member = { id: string; name: string; role: string };
-type Message = {
+export type Message = {
+  title?: string;
+  origin?: string;
+  suggestion?: string;
+  citations?: { evidence_id: string; quote: string }[];
+  passages?: { paper: string; page: number; quote: string }[];
   id: string;
   actor: string;
   due?: string;
@@ -17,7 +23,7 @@ type Message = {
   documents: string[];
   created: number;
 };
-type RoomData = {
+export type RoomData = {
   project: string;
   actor: string;
   role: string;
@@ -147,6 +153,8 @@ export function Room({
           "revision",
           "feedback",
           "complete",
+          "hypothesis",
+          "decision",
         ]
       : room.role === "supervisor"
         ? [
@@ -157,9 +165,11 @@ export function Room({
             "milestone",
             "feedback",
             "complete",
+            "hypothesis",
+            "decision",
           ]
         : room.role === "editor"
-          ? ["comment", "suggestion", "review", "revision"]
+          ? ["comment", "suggestion", "review", "revision", "hypothesis"]
           : ["comment", "review"];
   const milestones = room.messages.filter((m) => m.kind === "milestone");
   const finished = (id: string) =>
@@ -171,6 +181,12 @@ export function Room({
   const done = milestones.filter((m) => finished(m.id)).length;
   return (
     <div className="studio-grid">
+      <Replay
+        pid={pid}
+        room={room}
+        refresh={query.refetch}
+        expanded={path === "supervisor" || path === "guest"}
+      />
       {(milestones.length > 0 || path === "supervisor") && (
         <div className="sheet wide milestones">
           <h2>
@@ -295,6 +311,26 @@ export function Room({
                   {options.map((x) => (
                     <option key={x}>{x}</option>
                   ))}
+                </select>
+              </label>
+            )}
+            {["hypothesis", "decision"].includes(action) && (
+              <label>
+                Builds on
+                <select
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
+                  <option value="">New thread</option>
+                  {room.messages
+                    .filter((m) =>
+                      ["hypothesis", "decision", "finding"].includes(m.kind),
+                    )
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.kind} · {m.text.slice(0, 90)}
+                      </option>
+                    ))}
                 </select>
               </label>
             )}

@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api/v1/projects/{pid}/studio")
 
 
 class Turn(Contract):
-    task: Literal["defense", "firewall", "copilot", "radar", "detective", "twin", "timeline", "deck"]
+    task: Literal["defense", "firewall", "copilot", "radar", "detective", "twin", "timeline", "deck", "replay"]
     prompt: str = Field(min_length=2, max_length=3000)
     document: str = Field(default="", max_length=100)
     compare: str = Field(default="", max_length=100)
@@ -76,6 +76,11 @@ NUMBERED = re.compile(r"\[\d+(?:\s*[-,–]\s*\d+)*\]")
 
 
 def collect(db, pid, job):
+    if job.task == "replay":
+        from .replay import sources_for
+        from .rooms import snapshot
+
+        return {}, sources_for(snapshot(db, pid))
     if job.task in {"deck", "copilot", "detective", "timeline"} and not job.document:
         raise HTTPException(422, "Choose a paper first.")
     if job.task == "timeline" and (not job.compare or job.compare == job.document):
@@ -154,6 +159,10 @@ def collect(db, pid, job):
 
 
 def analyze(job, ctx, sources, ask):
+    if job.task == "replay":
+        from .replay import summarize
+
+        return summarize(sources, ask)
     texts = {k: v["text"] for k, v in sources.items()}
     result = {"status": "unverified", "datasets": [], "source_count": len(texts)}
     if job.task == "radar" and job.dataset_query.strip():
