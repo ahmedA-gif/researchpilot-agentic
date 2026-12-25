@@ -13,7 +13,7 @@ class Narrative(Contract):
     title: str = Field(min_length=1, max_length=130)
     answer: str = Field(min_length=1, max_length=1400)
     next_step: str = Field(min_length=1, max_length=500)
-    event_numbers: list[int] = Field(min_length=2, max_length=6)
+    event_numbers: list[int] = Field(default_factory=list, max_length=6)
 
 
 class ReplayAudit(Contract):
@@ -70,6 +70,10 @@ def _attempt(sources, ask, retry):
         Narrative,
     )
     numbers = set(reply.event_numbers)
+    # A short room can be checked in full. Never let the writer omit
+    # contrary evidence from the auditor's view in these rooms.
+    if len(events) <= 6:
+        numbers.update(range(1, len(events) + 1))
     if len(numbers) < 2 or not numbers.issubset(range(1, len(events) + 1)):
         return {"status": "insufficient", "audit": "Could not locate two distinct cited room events."}
     valid = [Witness(evidence_id=str(i), quote=events[i - 1]["text"]) for i in numbers]

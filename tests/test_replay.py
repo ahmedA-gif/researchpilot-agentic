@@ -51,12 +51,13 @@ def test_replay_boundaries(api, monkeypatch):
                 title="Trial",
                 answer="A private proposal",
                 next_step="Compare.",
-                event_numbers=[1, 999] if self.bad else [1, 2],
+                event_numbers=[1, 999] if self.bad else [1],
             )
 
     monkeypatch.setattr(frontier, "ModelRouter", Model)
     draft = recap()
     assert Model.audits == 2 and draft["body"]["citations"][0]["evidence_id"] == idea
+    assert len(draft["body"]["citations"]) == 3
     assert "A private proposal" not in guest(reader).text
     assert guest(supervisor, {"kind": "recap", "text": "Approval", "target": draft["id"]}).status_code == 403
     other = "/api/v1/projects/" + project(c)
